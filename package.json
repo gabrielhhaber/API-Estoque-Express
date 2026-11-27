@@ -1,0 +1,19 @@
+{
+  "name": "api_estoque",
+  "version": "1.0.0",
+  "description": "API de controle de estoque escrita utilizando Node.JS e Express.",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gabrielhhaber/API-Estoque-Express.git"
+  },
+  "author": "Gabriel Haberkamp",
+  "license": "GPL-3.0-or-later",
+  "bugs": {
+    "url": "https://github.com/gabrielhhaber/API-Estoque-Express/issues"
+  },
+  "homepage": "https://github.com/gabrielhhaber/API-Estoque-Express#readme"
+}
