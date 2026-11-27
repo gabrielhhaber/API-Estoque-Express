@@ -1,0 +1,1814 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia definitivo: Sistema de Controle de Estoque</title>
+<style>
+  body { max-width: 52rem; margin: 0 auto; padding: 1.5rem; font-family: "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 1.9rem; line-height: 1.2; }
+  h2 { font-size: 1.4rem; margin-top: 2.2rem; border-bottom: 2px solid #0b4f8a; break-after: avoid; }
+  h3 { font-size: 1.15rem; margin-top: 1.6rem; break-after: avoid; }
+  h4 { font-size: 1rem; margin-bottom: .3rem; break-after: avoid; }
+  a { color: #0b4f8a; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: .93em; }
+  pre { background: #f2f4f7; border: 1px solid #5f6b7a; padding: .6rem .8rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8.8pt; line-height: 1.4; }
+  table { width: 100%; border-collapse: collapse; margin: .8rem 0; }
+  caption { text-align: left; font-weight: 700; padding-bottom: .3rem; break-after: avoid; }
+  th, td { border: 1px solid #5f6b7a; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  thead th { background: #e6ecf3; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  .nota { border-left: 5px solid #0b4f8a; background: #f2f4f7; padding: .1rem 1rem; }
+  @page { size: A4; margin: 18mm 16mm 20mm; @bottom-center { content: "Página " counter(page) " de " counter(pages); font: 9pt "Segoe UI", Arial, sans-serif; } }
+  @media print { body { max-width: none; padding: 0; } a { text-decoration: underline; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Guia definitivo: Sistema de Controle de Estoque</h1>
+<p>Node.js, Express, EJS, SQLite e Sequelize, com foco em acessibilidade com o leitor de tela NVDA.</p>
+<p><strong>Entrega da atividade: quinta-feira, 03/12/2026.</strong> Guia escrito em 27/11/2026.</p>
+
+<nav aria-labelledby="titulo-sumario">
+<h2 id="titulo-sumario">Sumário</h2>
+<ol>
+<li><a href="#como-usar-este-guia">Como usar este guia</a></li>
+<li><a href="#o-que-a-atividade-pede">O que a atividade pede</a></li>
+<li><a href="#visao-geral-do-sistema">Visão geral do sistema</a></li>
+<li><a href="#preparando-o-ambiente">Preparando o ambiente</a></li>
+<li><a href="#estrutura-de-pastas">Estrutura de pastas</a></li>
+<li><a href="#como-uma-requisicao-percorre-o-sistema">Como uma requisição percorre o sistema</a></li>
+<li><a href="#banco-de-dados">Banco de dados</a></li>
+<li><a href="#mapa-de-rotas">Mapa de rotas</a></li>
+<li><a href="#construcao-passo-a-passo">Construção passo a passo</a></li>
+<li><a href="#como-a-acessibilidade-foi-construida">Como a acessibilidade foi construída</a></li>
+<li><a href="#roteiro-de-testes-com-o-nvda">Roteiro de testes com o NVDA</a></li>
+<li><a href="#seguranca">Segurança</a></li>
+<li><a href="#checklist-de-testes-funcionais">Checklist de testes funcionais</a></li>
+<li><a href="#erros-comuns-e-solucoes">Erros comuns e soluções</a></li>
+<li><a href="#cronograma-ate-a-entrega">Cronograma até a entrega</a></li>
+<li><a href="#entrega-e-apresentacao">Entrega e apresentação</a></li>
+<li><a href="#o-que-falta-antes-de-vender-de-verdade">O que falta antes de vender de verdade</a></li>
+<li><a href="#documentacao-oficial">Documentação oficial</a></li>
+</ol>
+</nav>
+
+<h2 id="como-usar-este-guia">Como usar este guia</h2>
+<p>O guia existe em dois formatos, com o mesmo conteúdo:</p>
+<ul>
+  <li><strong>guia-controle-estoque.pdf</strong>: para ler, consultar e entregar.</li>
+  <li><strong>guia-controle-estoque.html</strong>: para <strong>copiar o código</strong>. Copiar código de um PDF costuma perder o recuo e quebrar linhas no lugar errado. Abra o HTML no navegador.</li>
+</ul>
+<p>Leia os capítulos até o Mapa de rotas antes de programar. Depois siga as etapas de construção na ordem. Cada etapa termina com uma verificação: só avance quando ela der o resultado esperado.</p>
+<p>No NVDA, use a tecla H para saltar entre títulos, os números 2 e 3 para saltar entre capítulos e subcapítulos no HTML, e T para saltar entre tabelas. Cada arquivo de código fica sob um título que começa com a palavra “Arquivo”.</p>
+<p>Para copiar um bloco de código no HTML, leve o cursor virtual do NVDA até a primeira linha do bloco, pressione NVDA+F9, vá até o fim do bloco e pressione NVDA+F10 duas vezes. O NVDA copia o trecho selecionado. Confira no VS Code se a primeira e a última linha vieram completas.</p>
+<div class="nota"><p><strong>O que foi testado.</strong> O código deste guia foi executado em 27/11/2026 no Windows com Node.js 22.13.1. Um teste automático percorreu cadastro, login, produtos, segurança e logout (22 grupos de verificações, todos aprovados). Em um navegador baseado em Chromium foram conferidos o foco nas mensagens e nos erros, o link do erro até o campo e a árvore de acessibilidade. <strong>Não houve teste com o NVDA.</strong> Esse teste é seu, com o roteiro do capítulo sobre testes com o NVDA.</p></div>
+
+<h2 id="o-que-a-atividade-pede">O que a atividade pede</h2>
+<table>
+<caption>Requisitos do professor e como o projeto os atende</caption>
+<thead><tr><th scope="col">Requisito</th><th scope="col">Como é atendido</th><th scope="col">Como demonstrar</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cadastro, login e controle de estoque</th><td>Página de cadastro, página de login e área de produtos</td><td>Criar uma conta, entrar e cadastrar um produto</td></tr>
+<tr><th scope="row">Não entrar sem cadastrar e depois fazer login</th><td>O middleware <code>exigirLogin</code> protege todas as rotas de produtos. O cadastro não conecta sozinho: leva à tela de login</td><td>Sem estar conectado, digitar o endereço <code>/produtos</code>. Aparece o login</td></tr>
+<tr><th scope="row">Tudo o que estiver no programa tem que funcionar</th><td>Não há botão, link ou menu de enfeite</td><td>Seguir o checklist de testes funcionais</td></tr>
+<tr><th scope="row">Servidor local em Node.js</th><td>Express, escutando somente em 127.0.0.1</td><td>Executar <code>npm start</code></td></tr>
+<tr><th scope="row">Sem fotos de vocês ou de outras pessoas</th><td>O projeto não usa nenhuma imagem. Usa só texto e fontes do sistema</td><td>A pasta <code>public</code> tem apenas o CSS</td></tr>
+<tr><th scope="row">Profissional, que possa ser vendido</th><td>Visual sóbrio, mensagens claras, validação e proteções de segurança</td><td>Ver também o capítulo sobre o que falta antes de vender</td></tr>
+<tr><th scope="row">Não parecer com jogos, filmes ou séries</th><td>Nome neutro, “Controle de Estoque”, sem temas, personagens ou referências</td><td>Revisar textos e dados de demonstração. Usar produtos comuns, como material de escritório</td></tr>
+</tbody>
+</table>
+
+<h2 id="visao-geral-do-sistema">Visão geral do sistema</h2>
+<table>
+<caption>Tecnologias e pacotes</caption>
+<thead><tr><th scope="col">Pacote</th><th scope="col">Versão testada</th><th scope="col">Para que serve</th></tr></thead>
+<tbody>
+<tr><th scope="row">express</th><td>5.3.0</td><td>Servidor web e rotas</td></tr>
+<tr><th scope="row">ejs</th><td>7.0.2</td><td>Templates HTML</td></tr>
+<tr><th scope="row">sequelize</th><td>6.37.8</td><td>Acesso ao banco com objetos JavaScript</td></tr>
+<tr><th scope="row">sqlite3</th><td>6.0.1</td><td>Banco de dados em um único arquivo</td></tr>
+<tr><th scope="row">express-session</th><td>1.19.0</td><td>Mantém o usuário conectado</td></tr>
+<tr><th scope="row">connect-session-sequelize</th><td>8.0.6</td><td>Guarda as sessões no SQLite. Exige Node.js 22 ou mais novo</td></tr>
+<tr><th scope="row">bcryptjs</th><td>3.0.3</td><td>Protege as senhas com hash. Não precisa compilar nada no Windows</td></tr>
+<tr><th scope="row">helmet</th><td>8.3.0</td><td>Cabeçalhos HTTP de segurança</td></tr>
+<tr><th scope="row">express-rate-limit</th><td>8.7.5</td><td>Limita tentativas de senha errada</td></tr>
+</tbody>
+</table>
+
+<h3 id="o-que-o-usuario-pode-fazer">O que o usuário pode fazer</h3>
+<ul>
+  <li>Criar conta, entrar e sair.</li>
+  <li>Ver os produtos em uma tabela, em ordem alfabética, com a situação do estoque.</li>
+  <li>Buscar por código, nome ou categoria, sem se preocupar com acentos ou maiúsculas.</li>
+  <li>Cadastrar, editar e excluir produtos.</li>
+  <li>Registrar entradas e saídas de estoque.</li>
+</ul>
+
+<h3 id="decisoes-do-projeto">Decisões do projeto</h3>
+<ul>
+  <li><strong>Cada conta tem seu próprio estoque.</strong> Como qualquer pessoa pode se cadastrar, um estoque compartilhado deixaria um desconhecido apagar os dados. Se o professor quiser um estoque único para todos, será preciso mudar os filtros por <code>usuarioId</code> e o índice do código, e controlar quem pode criar conta.</li>
+  <li><strong>A quantidade só muda por entrada ou saída.</strong> No cadastro há a quantidade inicial; na edição ela não pode ser alterada. É assim que um controle de estoque evita mudanças sem explicação.</li>
+  <li><strong>Preços em centavos.</strong> Números com vírgula geram erros de arredondamento no computador. O banco guarda 1250 e a tela mostra R$ 12,50.</li>
+  <li><strong>Páginas geradas no servidor, sem JavaScript no navegador.</strong> Cada ação carrega uma página nova, com título novo. O NVDA anuncia a mudança sem programação extra.</li>
+  <li><strong>Histórico de movimentações não faz parte desta versão.</strong> A atividade não pede. É uma boa melhoria depois que todo o resto funcionar.</li>
+</ul>
+
+<h2 id="preparando-o-ambiente">Preparando o ambiente</h2>
+<h3 id="vs-code-com-nvda">VS Code com NVDA</h3>
+<table>
+<caption>Atalhos úteis do VS Code no Windows</caption>
+<thead><tr><th scope="col">Ação</th><th scope="col">Atalho</th></tr></thead>
+<tbody>
+<tr><th scope="row">Ajuda de acessibilidade do contexto atual</th><td>Alt+F1</td></tr>
+<tr><th scope="row">Visão acessível (ler dicas e saída do terminal)</th><td>Alt+F2</td></tr>
+<tr><th scope="row">Abrir arquivo pelo nome</th><td>Ctrl+P</td></tr>
+<tr><th scope="row">Paleta de comandos</th><td>Ctrl+Shift+P</td></tr>
+<tr><th scope="row">Ir para a linha</th><td>Ctrl+G</td></tr>
+<tr><th scope="row">Ir para uma função do arquivo</th><td>Ctrl+Shift+O</td></tr>
+<tr><th scope="row">Painel de problemas</th><td>Ctrl+Shift+M</td></tr>
+<tr><th scope="row">Próximo problema no arquivo</th><td>F8</td></tr>
+<tr><th scope="row">Mostrar ou ocultar o terminal</th><td>Ctrl+' ou Ctrl+`, conforme o teclado. Se não funcionar, use a paleta de comandos</td></tr>
+<tr><th scope="row">Alternar a função do Tab entre recuar e mudar o foco</th><td>Ctrl+M</td></tr>
+</tbody>
+</table>
+<p>Sugestões: na configuração <code>editor.accessibilitySupport</code>, escolha <code>on</code>. Nas configurações que começam com <code>accessibility.signals</code>, ative os avisos que ajudarem, como o de linha com erro. No NVDA, em Configurações, Formatação de documentos, ajuste o aviso de recuo de linha (fala, sons ou os dois), muito útil para conferir blocos.</p>
+
+<h3 id="conferir-o-node-js">Conferir o Node.js</h3>
+<pre><code>node -v</code></pre>
+<p>O número precisa começar com 22 ou ser maior.</p>
+
+<h3 id="instalar-os-pacotes">Instalar os pacotes</h3>
+<p>No terminal, dentro de <code>C:\node\api_estoque</code>. Express, EJS e Sequelize já estão no seu <code>package.json</code>; falta instalar os outros:</p>
+<pre><code>npm install sqlite3 express-session connect-session-sequelize bcryptjs helmet express-rate-limit</code></pre>
+<div class="nota"><p><strong>Sobre o npm audit.</strong> Em 27/11/2026, o comando apontava 3 alertas moderados com a mesma origem: o pacote <code>uuid</code>, usado dentro do Sequelize. O alerta trata das funções v3, v5 e v6 quando recebem um argumento <code>buf</code>, e o código deste guia não as chama. <strong>Não execute <code>npm audit fix --force</code></strong>: a correção proposta instala o Sequelize 3.30.0 e quebra o projeto.</p></div>
+
+<h3 id="ajustar-o-package-json">Ajustar o package.json</h3>
+<p>O campo <code>main</code> já aponta para <code>server.js</code>, o arquivo de entrada. Substitua somente o bloco <code>scripts</code> por este:</p>
+<pre><code>  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },</code></pre>
+<p><code>npm start</code> inicia o servidor. <code>npm run dev</code> reinicia sozinho quando você salva um arquivo JavaScript carregado pelo servidor. Mudanças em templates e no CSS aparecem ao atualizar a página.</p>
+
+<h3 id="criar-o-arquivo-env">Criar o arquivo .env</h3>
+<p>O segredo da sessão assina o cookie de login. Gere um valor aleatório:</p>
+<pre><code>node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"</code></pre>
+<p>Abra o arquivo pelo VS Code:</p>
+<pre><code>code .env</code></pre>
+<p>Escreva as duas linhas abaixo, trocando o texto depois do primeiro sinal de igual pelo valor gerado, e salve:</p>
+<pre><code>SESSION_SECRET=cole_aqui_o_valor_gerado
+PORT=3000</code></pre>
+<div class="nota"><p>Não crie o <code>.env</code> com <code>Set-Content -Encoding utf8</code> no Windows PowerShell 5.1. Ele grava uma marca invisível (BOM) no começo do arquivo, e o Node deixa de reconhecer a primeira variável. Isso aconteceu nos testes deste guia. No VS Code, confira na barra de status se a codificação é “UTF-8”, e não “UTF-8 with BOM”.</p></div>
+<p>Crie também um arquivo <code>.env.example</code> com as mesmas duas linhas, sem o segredo verdadeiro. Esse pode ir para o Git.</p>
+
+<h3 id="atualizar-o-gitignore">Atualizar o .gitignore</h3>
+<p>Seu <code>.gitignore</code> já ignora <code>.env</code> e <code>node_modules</code>. Acrescente ao final, em uma linha nova, para não enviar o banco com os dados:</p>
+<pre><code>*.sqlite</code></pre>
+
+<h2 id="estrutura-de-pastas">Estrutura de pastas</h2>
+<ul>
+  <li><code>api_estoque</code>, a pasta do projeto
+    <ul>
+      <li><code>server.js</code>: arquivo de entrada. Prepara o banco e inicia o servidor</li>
+      <li><code>app.js</code>: configura o Express e liga os módulos</li>
+      <li><code>config.js</code>: lê o <code>.env</code></li>
+      <li><code>banco.js</code>: conexão com o SQLite</li>
+      <li>pasta <code>modelos</code>: <code>usuario.js</code>, <code>produto.js</code> e <code>associacoes.js</code></li>
+      <li>pasta <code>servicos</code>: <code>validacao.js</code> e <code>formatacao.js</code></li>
+      <li>pasta <code>middlewares</code>: <code>autenticacao.js</code>, <code>csrf.js</code> e <code>mensagens.js</code></li>
+      <li>pasta <code>rotas</code>: <code>autenticacao.js</code> e <code>produtos.js</code></li>
+      <li>pasta <code>views</code>
+        <ul>
+          <li><code>erro.ejs</code></li>
+          <li>pasta <code>parciais</code>: <code>inicio.ejs</code>, <code>fim.ejs</code>, <code>campo.ejs</code> e <code>resumo-erros.ejs</code></li>
+          <li>pasta <code>autenticacao</code>: <code>cadastro.ejs</code> e <code>login.ejs</code></li>
+          <li>pasta <code>produtos</code>: <code>lista.ejs</code>, <code>formulario.ejs</code>, <code>movimentar.ejs</code> e <code>excluir.ejs</code></li>
+        </ul>
+      </li>
+      <li>pasta <code>public</code>, com a pasta <code>css</code> e o arquivo <code>estilo.css</code></li>
+    </ul>
+  </li>
+</ul>
+<p>Para criar todas as pastas de uma vez:</p>
+<pre><code>New-Item -ItemType Directory -Force modelos, servicos, middlewares, rotas, views\parciais, views\autenticacao, views\produtos, public\css</code></pre>
+<p>Há dois arquivos chamados <code>autenticacao.js</code>: um em <code>middlewares</code> e outro em <code>rotas</code>. Ao usar Ctrl+P, confira a pasta anunciada.</p>
+
+<h2 id="como-uma-requisicao-percorre-o-sistema">Como uma requisição percorre o sistema</h2>
+<p>Quando o navegador pede uma página, o <code>app.js</code> faz o pedido passar por estas fases, nesta ordem:</p>
+<ol>
+  <li>O helmet acrescenta os cabeçalhos de segurança.</li>
+  <li>Se o pedido for o CSS, o arquivo é entregue e o caminho termina aqui.</li>
+  <li>Os dados do formulário são lidos e ficam em <code>req.body</code>.</li>
+  <li>A sessão é recuperada pelo cookie e fica em <code>req.session</code>.</li>
+  <li>São preparados o endereço atual, o token CSRF, a mensagem pendente e o usuário conectado.</li>
+  <li>Em envios de formulário, o token CSRF é conferido.</li>
+  <li>A rota correspondente executa. Nas rotas de produtos, <code>exigirLogin</code> vem antes de tudo.</li>
+  <li>A rota gera uma página com EJS ou redireciona para outro endereço.</li>
+</ol>
+<p>Depois de um envio bem-sucedido, a rota sempre redireciona. Isso se chama padrão Post, Redirect, Get: atualizar a página não repete o cadastro nem a movimentação.</p>
+<p><code>res.locals</code> guarda valores que os templates da requisição atual enxergam, como <code>usuario</code> e <code>tokenCsrf</code>.</p>
+
+<h2 id="banco-de-dados">Banco de dados</h2>
+<p>O Sequelize cria o arquivo <code>estoque.sqlite</code> e as tabelas. Ele acrescenta em <code>usuarios</code> e <code>produtos</code> as colunas <code>id</code>, <code>createdAt</code> e <code>updatedAt</code>. A tabela <code>sessoes</code> é administrada pelo armazenamento de sessões.</p>
+<table>
+<caption>Tabela usuarios</caption>
+<thead><tr><th scope="col">Coluna</th><th scope="col">Tipo</th><th scope="col">Regra</th></tr></thead>
+<tbody>
+<tr><th scope="row">nome</th><td>Texto</td><td>Obrigatório, 2 a 80 caracteres</td></tr>
+<tr><th scope="row">email</th><td>Texto</td><td>Obrigatório e único, salvo em minúsculas</td></tr>
+<tr><th scope="row">senhaHash</th><td>Texto</td><td>Hash bcrypt; a senha nunca é salva</td></tr>
+</tbody>
+</table>
+<table>
+<caption>Tabela produtos</caption>
+<thead><tr><th scope="col">Coluna</th><th scope="col">Tipo</th><th scope="col">Regra</th></tr></thead>
+<tbody>
+<tr><th scope="row">codigo</th><td>Texto</td><td>Até 30 caracteres, em maiúsculas, sem repetir na mesma conta</td></tr>
+<tr><th scope="row">nome</th><td>Texto</td><td>Até 100 caracteres</td></tr>
+<tr><th scope="row">categoria</th><td>Texto</td><td>Até 50 caracteres</td></tr>
+<tr><th scope="row">quantidade</th><td>Inteiro</td><td>De zero a 1 bilhão</td></tr>
+<tr><th scope="row">quantidadeMinima</th><td>Inteiro</td><td>De zero a 1 bilhão</td></tr>
+<tr><th scope="row">precoCentavos</th><td>Inteiro</td><td>De zero a 1 bilhão de centavos</td></tr>
+<tr><th scope="row">usuarioId</th><td>Inteiro</td><td>Dono do produto; aponta para usuarios.id</td></tr>
+</tbody>
+</table>
+<p>Os limites de tamanho são garantidos pelas funções de validação. O SQLite sozinho não impõe o tamanho dos textos.</p>
+<table>
+<caption>Situação do estoque, calculada na hora de mostrar a tabela</caption>
+<thead><tr><th scope="col">Situação</th><th scope="col">Quando aparece</th></tr></thead>
+<tbody>
+<tr><th scope="row">Sem estoque</th><td>Quantidade igual a zero</td></tr>
+<tr><th scope="row">Estoque baixo</th><td>Quantidade maior que zero e menor ou igual ao mínimo</td></tr>
+<tr><th scope="row">Normal</th><td>Quantidade maior que o mínimo</td></tr>
+</tbody>
+</table>
+
+<h2 id="mapa-de-rotas">Mapa de rotas</h2>
+<table>
+<caption>Todos os endereços do sistema</caption>
+<thead><tr><th scope="col">Método e endereço</th><th scope="col">O que faz</th><th scope="col">Quem acessa</th></tr></thead>
+<tbody>
+<tr><th scope="row">GET /</th><td>Redireciona para produtos ou login</td><td>Todos</td></tr>
+<tr><th scope="row">GET /cadastro</th><td>Mostra o cadastro</td><td>Visitante</td></tr>
+<tr><th scope="row">POST /cadastro</th><td>Cria a conta</td><td>Visitante</td></tr>
+<tr><th scope="row">GET /login</th><td>Mostra o login</td><td>Visitante</td></tr>
+<tr><th scope="row">POST /login</th><td>Confere a senha e conecta</td><td>Visitante</td></tr>
+<tr><th scope="row">POST /sair</th><td>Encerra a sessão</td><td>Todos</td></tr>
+<tr><th scope="row">GET /produtos</th><td>Lista e busca</td><td>Conectado</td></tr>
+<tr><th scope="row">GET /produtos/novo</th><td>Formulário de cadastro</td><td>Conectado</td></tr>
+<tr><th scope="row">POST /produtos</th><td>Salva um produto novo</td><td>Conectado</td></tr>
+<tr><th scope="row">GET e POST /produtos/:id/editar</th><td>Mostra e salva a edição</td><td>Dono do produto</td></tr>
+<tr><th scope="row">GET e POST /produtos/:id/movimentar</th><td>Mostra e registra entrada ou saída</td><td>Dono do produto</td></tr>
+<tr><th scope="row">GET e POST /produtos/:id/excluir</th><td>Pede confirmação e exclui</td><td>Dono do produto</td></tr>
+</tbody>
+</table>
+<p>Sair e excluir usam POST porque alteram dados. Um link comum (GET) nunca deve apagar nada.</p>
+
+<h2 id="construcao-passo-a-passo">Construção passo a passo</h2>
+<p>Crie cada arquivo no caminho indicado, relativo à pasta do projeto. Salve todos em UTF-8. As verificações das etapas 1 a 5 não abrem o navegador. O aviso sobre <code>SESSION_SECRET</code> só aparece se o <code>.env</code> não estiver configurado.</p>
+
+<h3 id="etapa-1-configuracao-banco-e-modelos">Etapa 1: configuração, banco e modelos</h3>
+<p><code>config.js</code> reúne o que muda de um computador para outro. <code>banco.js</code> cria uma única conexão, reutilizada pelos modelos. <code>associacoes.js</code> liga usuários a produtos; os outros módulos importam os modelos a partir dele.</p>
+<h4>Arquivo config.js</h4>
+<pre><code data-arquivo="config.js">const crypto = require('node:crypto');
+const path = require('node:path');
+
+// Carrega o arquivo .env, se ele existir (recurso nativo do Node.js).
+try {
+  process.loadEnvFile(path.join(__dirname, '.env'));
+} catch (erro) {
+  if (erro.code !== 'ENOENT') throw erro;
+}
+
+let segredoSessao = process.env.SESSION_SECRET;
+
+if (!segredoSessao) {
+  segredoSessao = crypto.randomBytes(32).toString('hex');
+  console.warn(
+    'Aviso: SESSION_SECRET não definido. Um segredo temporário foi criado ' +
+      'e os logins serão perdidos quando o servidor reiniciar.'
+  );
+}
+
+module.exports = {
+  porta: Number(process.env.PORT) || 3000,
+  arquivoBanco:
+    process.env.ARQUIVO_BANCO || path.join(__dirname, 'estoque.sqlite'),
+  segredoSessao,
+};
+</code></pre>
+<p>Fim do arquivo config.js.</p>
+<h4>Arquivo banco.js</h4>
+<pre><code data-arquivo="banco.js">const { Sequelize } = require('sequelize');
+const config = require('./config');
+
+const sequelize = new Sequelize({
+  dialect: 'sqlite',
+  storage: config.arquivoBanco,
+  logging: false,
+});
+
+module.exports = sequelize;
+</code></pre>
+<p>Fim do arquivo banco.js.</p>
+<h4>Arquivo modelos/usuario.js</h4>
+<pre><code data-arquivo="modelos/usuario.js">const { DataTypes } = require('sequelize');
+const sequelize = require('../banco');
+
+const Usuario = sequelize.define(
+  'Usuario',
+  {
+    nome: { type: DataTypes.STRING(80), allowNull: false },
+    email: { type: DataTypes.STRING(254), allowNull: false, unique: true },
+    // Nunca guardamos a senha, somente o hash gerado pelo bcrypt.
+    senhaHash: { type: DataTypes.STRING, allowNull: false },
+  },
+  { tableName: 'usuarios' }
+);
+
+module.exports = Usuario;
+</code></pre>
+<p>Fim do arquivo modelos/usuario.js.</p>
+<h4>Arquivo modelos/produto.js</h4>
+<pre><code data-arquivo="modelos/produto.js">const { DataTypes } = require('sequelize');
+const sequelize = require('../banco');
+
+function inteiroNaoNegativo() {
+  return {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    validate: { min: 0 },
+  };
+}
+
+const Produto = sequelize.define(
+  'Produto',
+  {
+    codigo: { type: DataTypes.STRING(30), allowNull: false },
+    nome: { type: DataTypes.STRING(100), allowNull: false },
+    categoria: { type: DataTypes.STRING(50), allowNull: false },
+    quantidade: inteiroNaoNegativo(),
+    quantidadeMinima: inteiroNaoNegativo(),
+    // Dinheiro é guardado em centavos (número inteiro) para evitar
+    // erros de arredondamento. R$ 12,50 vira 1250.
+    precoCentavos: inteiroNaoNegativo(),
+    usuarioId: { type: DataTypes.INTEGER, allowNull: false },
+  },
+  {
+    tableName: 'produtos',
+    // O mesmo usuário não pode repetir um código.
+    indexes: [{ unique: true, fields: ['usuarioId', 'codigo'] }],
+  }
+);
+
+module.exports = Produto;
+</code></pre>
+<p>Fim do arquivo modelos/produto.js.</p>
+<h4>Arquivo modelos/associacoes.js</h4>
+<pre><code data-arquivo="modelos/associacoes.js">const sequelize = require('../banco');
+const Usuario = require('./usuario');
+const Produto = require('./produto');
+
+// Um usuário tem muitos produtos; cada produto pertence a um usuário.
+Usuario.hasMany(Produto, { foreignKey: 'usuarioId', onDelete: 'CASCADE' });
+Produto.belongsTo(Usuario, { foreignKey: 'usuarioId' });
+
+module.exports = { sequelize, Usuario, Produto };
+</code></pre>
+<p>Fim do arquivo modelos/associacoes.js.</p>
+<h4>Verificação da etapa 1</h4>
+<pre><code>node -e "require('./modelos/associacoes').sequelize.sync().then(() => console.log('Tabelas criadas'))"</code></pre>
+<p>Resultado esperado: a mensagem “Tabelas criadas” e um arquivo <code>estoque.sqlite</code> na pasta.</p>
+
+<h3 id="etapa-2-validacao-e-formatacao">Etapa 2: validação e formatação</h3>
+<p>Tudo o que chega do navegador precisa ser conferido no servidor, porque atributos como <code>required</code> e <code>maxlength</code> podem ser contornados. As validações devolvem todos os erros de uma vez, cada um ligado a um campo. É isso que permite montar o resumo de erros.</p>
+<h4>Arquivo servicos/validacao.js</h4>
+<pre><code data-arquivo="servicos/validacao.js">// Cada função de validação recebe o que veio do formulário e devolve:
+//   valores: o texto digitado, para preencher o formulário de novo;
+//   dados: os valores já convertidos, prontos para o banco;
+//   erros: lista de { campo, mensagem }.
+
+const LIMITE_INTEIRO = 1_000_000_000;
+
+function texto(valor) {
+  // Um formulário adulterado pode enviar listas em vez de texto.
+  return typeof valor === 'string' ? valor.trim() : '';
+}
+
+function lerInteiro(valor) {
+  if (!/^\d+$/.test(valor)) return null;
+  const numero = Number(valor);
+  return numero &lt;= LIMITE_INTEIRO ? numero : null;
+}
+
+// Aceita "12", "12,5", "12,50" e "1.234,56". Devolve centavos ou null.
+function lerPreco(valor) {
+  const formato = /^(\d+|\d{1,3}(\.\d{3})+)(,\d{1,2})?$/;
+  if (!formato.test(valor)) return null;
+  const numero = Number(valor.replaceAll('.', '').replace(',', '.'));
+  const centavos = Math.round(numero * 100);
+  return centavos &lt;= LIMITE_INTEIRO ? centavos : null;
+}
+
+function senhaGrandeDemais(senha) {
+  // O bcrypt ignora tudo o que passar de 72 bytes.
+  return Buffer.byteLength(senha, 'utf8') &gt; 72;
+}
+
+function validarCadastro(corpo = {}) {
+  const valores = {
+    nome: texto(corpo.nome),
+    email: texto(corpo.email).toLowerCase(),
+  };
+  // Senhas não passam pelo trim: espaços fazem parte delas.
+  const senha = typeof corpo.senha === 'string' ? corpo.senha : '';
+  const confirmacao =
+    typeof corpo.confirmacao === 'string' ? corpo.confirmacao : '';
+  const erros = [];
+  const erro = (campo, mensagem) =&gt; erros.push({ campo, mensagem });
+
+  if (valores.nome.length &lt; 2 || valores.nome.length &gt; 80) {
+    erro('nome', 'Informe o nome, com 2 a 80 caracteres.');
+  }
+  if (
+    valores.email.length &gt; 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valores.email)
+  ) {
+    erro('email', 'Informe um e-mail válido, como nome@exemplo.com.');
+  }
+  if (senha.length &lt; 8) {
+    erro('senha', 'A senha precisa ter pelo menos 8 caracteres.');
+  } else if (senhaGrandeDemais(senha)) {
+    erro('senha', 'A senha é longa demais. Use uma senha mais curta.');
+  }
+  if (confirmacao === '' || confirmacao !== senha) {
+    erro('confirmacao', 'Repita a mesma senha no campo de confirmação.');
+  }
+
+  return { valores, dados: { ...valores, senha }, erros };
+}
+
+function validarProduto(corpo = {}) {
+  const valores = {
+    codigo: texto(corpo.codigo).toUpperCase(),
+    nome: texto(corpo.nome),
+    categoria: texto(corpo.categoria),
+    quantidade: texto(corpo.quantidade),
+    quantidadeMinima: texto(corpo.quantidadeMinima),
+    preco: texto(corpo.preco),
+  };
+  const erros = [];
+  const erro = (campo, mensagem) =&gt; erros.push({ campo, mensagem });
+
+  if (!valores.codigo || valores.codigo.length &gt; 30) {
+    erro('codigo', 'Informe o código, com até 30 caracteres.');
+  }
+  if (!valores.nome || valores.nome.length &gt; 100) {
+    erro('nome', 'Informe o nome do produto, com até 100 caracteres.');
+  }
+  if (!valores.categoria || valores.categoria.length &gt; 50) {
+    erro('categoria', 'Informe a categoria, com até 50 caracteres.');
+  }
+
+  const quantidade = lerInteiro(valores.quantidade);
+  if (quantidade === null) {
+    erro(
+      'quantidade',
+      'Informe a quantidade com um número inteiro, de zero em diante.'
+    );
+  }
+  const quantidadeMinima = lerInteiro(valores.quantidadeMinima);
+  if (quantidadeMinima === null) {
+    erro(
+      'quantidadeMinima',
+      'Informe o estoque mínimo com um número inteiro, de zero em diante.'
+    );
+  }
+  const precoCentavos = lerPreco(valores.preco);
+  if (precoCentavos === null) {
+    erro('preco', 'Informe o preço em reais, como 12,50.');
+  }
+
+  const dados = {
+    codigo: valores.codigo,
+    nome: valores.nome,
+    categoria: valores.categoria,
+    quantidade,
+    quantidadeMinima,
+    precoCentavos,
+  };
+  return { valores, dados, erros };
+}
+
+function validarMovimentacao(corpo = {}) {
+  const valores = {
+    tipo: texto(corpo.tipo),
+    quantidade: texto(corpo.quantidade),
+  };
+  const erros = [];
+
+  if (valores.tipo !== 'entrada' &amp;&amp; valores.tipo !== 'saida') {
+    erros.push({ campo: 'tipo', mensagem: 'Escolha entrada ou saída.' });
+  }
+  const quantidade = lerInteiro(valores.quantidade);
+  if (quantidade === null || quantidade === 0) {
+    erros.push({
+      campo: 'quantidade',
+      mensagem: 'Informe uma quantidade inteira maior que zero.',
+    });
+  }
+
+  return { valores, dados: { tipo: valores.tipo, quantidade }, erros };
+}
+
+module.exports = {
+  LIMITE_INTEIRO,
+  texto,
+  lerPreco,
+  senhaGrandeDemais,
+  validarCadastro,
+  validarProduto,
+  validarMovimentacao,
+};
+</code></pre>
+<p>Fim do arquivo servicos/validacao.js.</p>
+<h4>Arquivo servicos/formatacao.js</h4>
+<pre><code data-arquivo="servicos/formatacao.js">const moeda = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL',
+});
+
+function formatarPreco(centavos) {
+  return moeda.format(centavos / 100);
+}
+
+// 1250 vira "12,50", um formato que o formulário aceita.
+function precoParaCampo(centavos) {
+  return (centavos / 100).toFixed(2).replace('.', ',');
+}
+
+// Faz "Café" e "cafe" serem iguais na busca.
+function simplificar(valor) {
+  return valor
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+}
+
+function situacaoDoEstoque(produto) {
+  if (produto.quantidade === 0) return 'Sem estoque';
+  if (produto.quantidade &lt;= produto.quantidadeMinima) return 'Estoque baixo';
+  return 'Normal';
+}
+
+module.exports = {
+  formatarPreco,
+  precoParaCampo,
+  simplificar,
+  situacaoDoEstoque,
+};
+</code></pre>
+<p>Fim do arquivo servicos/formatacao.js.</p>
+<h4>Verificação da etapa 2</h4>
+<pre><code>node -e "const v = require('./servicos/validacao'); console.log(v.lerPreco('1.234,56'), v.lerPreco('12.5'))"</code></pre>
+<p>Resultado esperado: <code>123456 null</code>. O segundo preço é recusado porque usa ponto no lugar da vírgula.</p>
+
+<h3 id="etapa-3-middlewares">Etapa 3: middlewares</h3>
+<p>Um middleware é uma função que roda entre o pedido e a resposta. Ele chama <code>next()</code> para continuar ou responde e encerra o caminho.</p>
+<ul>
+  <li><code>autenticacao.js</code> descobre o usuário, exige login e afasta quem já entrou das telas de visitante.</li>
+  <li><code>csrf.js</code> impede que outro site envie formulários em nome do usuário.</li>
+  <li><code>mensagens.js</code> mostra uma mensagem uma única vez, depois do redirecionamento.</li>
+</ul>
+<h4>Arquivo middlewares/autenticacao.js</h4>
+<pre><code data-arquivo="middlewares/autenticacao.js">const { Usuario } = require('../modelos/associacoes');
+
+// Executa em todas as requisições: descobre quem está conectado.
+async function carregarUsuario(req, res, next) {
+  res.locals.usuario = null;
+  if (req.session.usuarioId) {
+    const usuario = await Usuario.findByPk(req.session.usuarioId, {
+      attributes: ['id', 'nome', 'email'],
+    });
+    if (usuario) {
+      res.locals.usuario = usuario;
+    } else {
+      delete req.session.usuarioId;
+    }
+  }
+  next();
+}
+
+// Protege as páginas do estoque.
+function exigirLogin(req, res, next) {
+  if (!res.locals.usuario) {
+    req.session.mensagem = {
+      tipo: 'aviso',
+      texto: 'Faça login para acessar o estoque.',
+    };
+    return res.redirect('/login');
+  }
+  // Impede que o botão Voltar mostre o estoque depois de sair.
+  res.set('Cache-Control', 'no-store');
+  next();
+}
+
+// Quem já entrou não precisa ver o login nem o cadastro.
+function somenteVisitante(req, res, next) {
+  if (res.locals.usuario) return res.redirect('/produtos');
+  next();
+}
+
+module.exports = { carregarUsuario, exigirLogin, somenteVisitante };
+</code></pre>
+<p>Fim do arquivo middlewares/autenticacao.js.</p>
+<h4>Arquivo middlewares/csrf.js</h4>
+<pre><code data-arquivo="middlewares/csrf.js">const crypto = require('node:crypto');
+
+// Proteção contra CSRF: cada formulário leva um código secreto da sessão.
+// Um site malicioso não consegue descobrir esse código.
+function criarToken(req, res, next) {
+  if (!req.session.tokenCsrf) {
+    req.session.tokenCsrf = crypto.randomBytes(32).toString('hex');
+  }
+  res.locals.tokenCsrf = req.session.tokenCsrf;
+  next();
+}
+
+function conferirToken(req, res, next) {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+
+  const recebido = Buffer.from(String(req.body?._csrf ?? ''));
+  const esperado = Buffer.from(req.session.tokenCsrf);
+  const confere =
+    recebido.length === esperado.length &amp;&amp;
+    crypto.timingSafeEqual(recebido, esperado);
+
+  if (!confere) {
+    return res.status(403).render('erro', {
+      titulo: 'Formulário expirado',
+      explicacao:
+        'Por segurança, o formulário não foi aceito. ' +
+        'Volte à página inicial e tente novamente.',
+    });
+  }
+  next();
+}
+
+module.exports = { criarToken, conferirToken };
+</code></pre>
+<p>Fim do arquivo middlewares/csrf.js.</p>
+<h4>Arquivo middlewares/mensagens.js</h4>
+<pre><code data-arquivo="middlewares/mensagens.js">// Mensagem que aparece uma única vez, na página seguinte a um
+// redirecionamento. Exemplo: "Produto cadastrado."
+function mensagens(req, res, next) {
+  res.locals.mensagem = null;
+  if (req.method === 'GET' &amp;&amp; req.session.mensagem) {
+    res.locals.mensagem = req.session.mensagem;
+    delete req.session.mensagem;
+  }
+  next();
+}
+
+module.exports = mensagens;
+</code></pre>
+<p>Fim do arquivo middlewares/mensagens.js.</p>
+<h4>Verificação da etapa 3</h4>
+<pre><code>node -e "require('./middlewares/autenticacao'); require('./middlewares/csrf'); require('./middlewares/mensagens'); console.log('Middlewares carregados')"</code></pre>
+
+<h3 id="etapa-4-rotas">Etapa 4: rotas</h3>
+<p>Nas rotas de autenticação, observe quatro cuidados: o hash da senha, a mesma mensagem para e-mail ou senha incorretos, a troca do identificador de sessão no login e o limite de tentativas.</p>
+<h4>Arquivo rotas/autenticacao.js</h4>
+<pre><code data-arquivo="rotas/autenticacao.js">const express = require('express');
+const bcrypt = require('bcryptjs');
+const { rateLimit } = require('express-rate-limit');
+const { UniqueConstraintError } = require('sequelize');
+const { Usuario } = require('../modelos/associacoes');
+const { somenteVisitante } = require('../middlewares/autenticacao');
+const {
+  texto,
+  senhaGrandeDemais,
+  validarCadastro,
+} = require('../servicos/validacao');
+
+const CUSTO_BCRYPT = 12;
+// Usado quando o e-mail não existe, para a resposta demorar o mesmo tempo.
+const HASH_FALSO = bcrypt.hashSync('senha-que-ninguem-usa', CUSTO_BCRYPT);
+
+function mostrarCadastro(res, valores = {}, erros = []) {
+  res.status(erros.length ? 422 : 200).render('autenticacao/cadastro', {
+    titulo: 'Criar conta',
+    valores,
+    erros,
+  });
+}
+
+function mostrarLogin(res, valores = {}, erros = [], status = 200) {
+  res.status(status).render('autenticacao/login', {
+    titulo: 'Entrar',
+    valores,
+    erros,
+  });
+}
+
+// Gera um novo identificador de sessão no login. Isso evita o ataque
+// chamado "fixação de sessão".
+function renovarSessao(req) {
+  return new Promise((resolver, rejeitar) =&gt; {
+    req.session.regenerate((erro) =&gt; (erro ? rejeitar(erro) : resolver()));
+  });
+}
+
+function criarRotasDeAutenticacao() {
+  const rotas = express.Router();
+
+  // Depois de 10 erros em 15 minutos, é preciso esperar.
+  const limiteDeLogin = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    skipSuccessfulRequests: true,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: (req, res) =&gt; {
+      const mensagem =
+        'Muitas tentativas. Aguarde 15 minutos e tente novamente.';
+      mostrarLogin(res, {}, [{ campo: 'email', mensagem }], 429);
+    },
+  });
+
+  rotas.get('/cadastro', somenteVisitante, (req, res) =&gt; {
+    mostrarCadastro(res);
+  });
+
+  rotas.post('/cadastro', somenteVisitante, async (req, res) =&gt; {
+    const { valores, dados, erros } = validarCadastro(req.body);
+    if (erros.length) return mostrarCadastro(res, valores, erros);
+
+    try {
+      await Usuario.create({
+        nome: dados.nome,
+        email: dados.email,
+        senhaHash: await bcrypt.hash(dados.senha, CUSTO_BCRYPT),
+      });
+    } catch (erro) {
+      if (!(erro instanceof UniqueConstraintError)) throw erro;
+      return mostrarCadastro(res, valores, [
+        { campo: 'email', mensagem: 'Já existe uma conta com este e-mail.' },
+      ]);
+    }
+
+    // A atividade pede: primeiro cadastrar, depois fazer login.
+    req.session.mensagem = {
+      tipo: 'sucesso',
+      texto: 'Conta criada. Agora faça login.',
+    };
+    res.redirect('/login');
+  });
+
+  rotas.get('/login', somenteVisitante, (req, res) =&gt; {
+    // Depois de sair, a sessão antiga não existe mais;
+    // por isso este aviso vem pelo endereço.
+    if (req.query.saiu === '1') {
+      res.locals.mensagem = { tipo: 'sucesso', texto: 'Você saiu do sistema.' };
+    }
+    mostrarLogin(res);
+  });
+
+  rotas.post('/login', somenteVisitante, limiteDeLogin, async (req, res) =&gt; {
+    const email = texto(req.body?.email).toLowerCase();
+    const senha = typeof req.body?.senha === 'string' ? req.body.senha : '';
+
+    const erros = [];
+    if (!email) erros.push({ campo: 'email', mensagem: 'Informe o e-mail.' });
+    if (!senha) erros.push({ campo: 'senha', mensagem: 'Informe a senha.' });
+    if (erros.length) return mostrarLogin(res, { email }, erros, 422);
+
+    const usuario = await Usuario.findOne({ where: { email } });
+    const senhaCorreta = await bcrypt.compare(
+      senha,
+      usuario ? usuario.senhaHash : HASH_FALSO
+    );
+
+    if (!usuario || !senhaCorreta || senhaGrandeDemais(senha)) {
+      // A mensagem não revela se o erro foi no e-mail ou na senha.
+      const mensagem = 'E-mail ou senha incorretos.';
+      return mostrarLogin(res, { email }, [{ campo: 'email', mensagem }], 401);
+    }
+
+    await renovarSessao(req);
+    req.session.usuarioId = usuario.id;
+    req.session.mensagem = {
+      tipo: 'sucesso',
+      texto: `Login realizado. Olá, ${usuario.nome}.`,
+    };
+    res.redirect('/produtos');
+  });
+
+  rotas.post('/sair', (req, res, next) =&gt; {
+    req.session.destroy((erro) =&gt; {
+      if (erro) return next(erro);
+      res.clearCookie('estoque.sid');
+      res.redirect('/login?saiu=1');
+    });
+  });
+
+  return rotas;
+}
+
+module.exports = criarRotasDeAutenticacao;
+</code></pre>
+<p>Fim do arquivo rotas/autenticacao.js.</p>
+<p>Nas rotas de produtos, o ponto mais importante é <code>rotas.param('id', ...)</code>: o produto é procurado pelo id <em>e</em> pelo dono. Na movimentação, o banco confere o saldo e faz a conta no mesmo comando.</p>
+<h4>Arquivo rotas/produtos.js</h4>
+<pre><code data-arquivo="rotas/produtos.js">const express = require('express');
+const { Op, UniqueConstraintError } = require('sequelize');
+const { sequelize, Produto } = require('../modelos/associacoes');
+const { exigirLogin } = require('../middlewares/autenticacao');
+const { precoParaCampo, simplificar } = require('../servicos/formatacao');
+const {
+  LIMITE_INTEIRO,
+  texto,
+  validarProduto,
+  validarMovimentacao,
+} = require('../servicos/validacao');
+
+const rotas = express.Router();
+
+// Tudo o que está abaixo desta linha exige login.
+rotas.use(exigirLogin);
+
+// Funções de apoio
+
+function mostrarFormulario(res, { produto = null, valores = {}, erros = [] }) {
+  res.status(erros.length ? 422 : 200).render('produtos/formulario', {
+    titulo: produto ? 'Editar produto' : 'Cadastrar produto',
+    acao: produto ? `/produtos/${produto.id}/editar` : '/produtos',
+    produto,
+    valores,
+    erros,
+  });
+}
+
+function mostrarMovimentacao(res, produto, valores = {}, erros = []) {
+  res.status(erros.length ? 422 : 200).render('produtos/movimentar', {
+    titulo: `Movimentar estoque de ${produto.nome}`,
+    produto,
+    valores,
+    erros,
+  });
+}
+
+function errosDeCodigoRepetido(erro) {
+  if (!(erro instanceof UniqueConstraintError)) throw erro;
+  const mensagem = 'Você já tem um produto com este código.';
+  return [{ campo: 'codigo', mensagem }];
+}
+
+function voltarParaLista(req, res, mensagem) {
+  req.session.mensagem = { tipo: 'sucesso', texto: mensagem };
+  res.redirect('/produtos');
+}
+
+// Sempre que a rota tiver :id, busca o produto DO USUÁRIO CONECTADO.
+// Assim ninguém acessa produtos de outra conta trocando o número no endereço.
+rotas.param('id', async (req, res, next, id) =&gt; {
+  const produto = /^\d+$/.test(id)
+    ? await Produto.findOne({
+        where: { id: Number(id), usuarioId: res.locals.usuario.id },
+      })
+    : null;
+
+  if (!produto) {
+    return res.status(404).render('erro', {
+      titulo: 'Produto não encontrado',
+      explicacao: 'Este produto não existe ou já foi excluído.',
+    });
+  }
+  req.produto = produto;
+  next();
+});
+
+// Lista e busca
+
+rotas.get('/', async (req, res) =&gt; {
+  const busca = texto(req.query.busca).slice(0, 100);
+  const todos = await Produto.findAll({
+    where: { usuarioId: res.locals.usuario.id },
+  });
+
+  const termo = simplificar(busca);
+  const produtos = todos
+    .filter((p) =&gt;
+      simplificar(`${p.codigo} ${p.nome} ${p.categoria}`).includes(termo)
+    )
+    .sort((a, b) =&gt; a.nome.localeCompare(b.nome, 'pt-BR'));
+
+  res.render('produtos/lista', {
+    titulo: busca ? `Resultados da busca por ${busca}` : 'Produtos',
+    busca,
+    produtos,
+    totalCadastrado: todos.length,
+  });
+});
+
+// Cadastro
+
+rotas.get('/novo', (req, res) =&gt; {
+  mostrarFormulario(res, {
+    valores: { quantidade: '0', quantidadeMinima: '0' },
+  });
+});
+
+rotas.post('/', async (req, res) =&gt; {
+  const { valores, dados, erros } = validarProduto(req.body);
+  if (erros.length) return mostrarFormulario(res, { valores, erros });
+
+  try {
+    await Produto.create({ ...dados, usuarioId: res.locals.usuario.id });
+  } catch (erro) {
+    return mostrarFormulario(res, {
+      valores,
+      erros: errosDeCodigoRepetido(erro),
+    });
+  }
+  voltarParaLista(req, res, `Produto ${dados.nome} cadastrado.`);
+});
+
+// Edição
+
+rotas.get('/:id/editar', (req, res) =&gt; {
+  const p = req.produto;
+  mostrarFormulario(res, {
+    produto: p,
+    valores: {
+      codigo: p.codigo,
+      nome: p.nome,
+      categoria: p.categoria,
+      quantidadeMinima: String(p.quantidadeMinima),
+      preco: precoParaCampo(p.precoCentavos),
+    },
+  });
+});
+
+rotas.post('/:id/editar', async (req, res) =&gt; {
+  // Na edição, a quantidade só muda pela movimentação de estoque.
+  const { valores, dados, erros } = validarProduto({
+    ...req.body,
+    quantidade: String(req.produto.quantidade),
+  });
+  if (erros.length) {
+    return mostrarFormulario(res, { produto: req.produto, valores, erros });
+  }
+
+  delete dados.quantidade;
+  try {
+    await req.produto.update(dados);
+  } catch (erro) {
+    return mostrarFormulario(res, {
+      produto: req.produto,
+      valores,
+      erros: errosDeCodigoRepetido(erro),
+    });
+  }
+  voltarParaLista(req, res, `Produto ${dados.nome} atualizado.`);
+});
+
+// Entrada e saída de estoque
+
+rotas.get('/:id/movimentar', (req, res) =&gt; {
+  mostrarMovimentacao(res, req.produto);
+});
+
+rotas.post('/:id/movimentar', async (req, res) =&gt; {
+  const { valores, dados, erros } = validarMovimentacao(req.body);
+  if (erros.length) {
+    return mostrarMovimentacao(res, req.produto, valores, erros);
+  }
+
+  const saida = dados.tipo === 'saida';
+  const variacao = saida ? -dados.quantidade : dados.quantidade;
+  // A conta e a conferência do saldo acontecem em um único comando no banco.
+  // Assim, duas abas abertas ao mesmo tempo não deixam o estoque negativo.
+  // O literal é seguro: "variacao" é um número que já foi validado.
+  const [alterados] = await Produto.update(
+    { quantidade: sequelize.literal(`quantidade + (${variacao})`) },
+    {
+      where: {
+        id: req.produto.id,
+        quantidade: saida
+          ? { [Op.gte]: dados.quantidade }
+          : { [Op.lte]: LIMITE_INTEIRO - dados.quantidade },
+      },
+    }
+  );
+  await req.produto.reload();
+
+  if (!alterados) {
+    const mensagem = saida
+      ? `Estoque insuficiente. Há ${req.produto.quantidade} em estoque.`
+      : 'A entrada ultrapassa o limite de estoque do sistema.';
+    return mostrarMovimentacao(res, req.produto, valores, [
+      { campo: 'quantidade', mensagem },
+    ]);
+  }
+
+  voltarParaLista(
+    req,
+    res,
+    `${saida ? 'Saída' : 'Entrada'} registrada. ${req.produto.nome}: ` +
+      `${req.produto.quantidade} em estoque.`
+  );
+});
+
+// Exclusão, sempre com uma página de confirmação
+
+rotas.get('/:id/excluir', (req, res) =&gt; {
+  res.render('produtos/excluir', {
+    titulo: `Excluir ${req.produto.nome}`,
+    produto: req.produto,
+  });
+});
+
+rotas.post('/:id/excluir', async (req, res) =&gt; {
+  const { nome } = req.produto;
+  await req.produto.destroy();
+  voltarParaLista(req, res, `Produto ${nome} excluído.`);
+});
+
+module.exports = rotas;
+</code></pre>
+<p>Fim do arquivo rotas/produtos.js.</p>
+<h4>Verificação da etapa 4</h4>
+<pre><code>node -e "require('./rotas/autenticacao'); require('./rotas/produtos'); console.log('Rotas carregadas')"</code></pre>
+
+<h3 id="etapa-5-aplicativo-e-arquivo-de-entrada">Etapa 5: aplicativo e arquivo de entrada</h3>
+<p><code>app.js</code> monta o Express. <code>server.js</code> é o arquivo de entrada: prepara o banco e só então começa a atender. A ordem dos <code>app.use</code> faz diferença; a sessão, por exemplo, precisa existir antes da conferência do token.</p>
+<h4>Arquivo app.js</h4>
+<pre><code data-arquivo="app.js">const path = require('node:path');
+const express = require('express');
+const session = require('express-session');
+const helmet = require('helmet');
+const criarArmazenamento = require('connect-session-sequelize');
+
+const config = require('./config');
+const { sequelize } = require('./modelos/associacoes');
+const { carregarUsuario } = require('./middlewares/autenticacao');
+const { criarToken, conferirToken } = require('./middlewares/csrf');
+const mensagens = require('./middlewares/mensagens');
+const criarRotasDeAutenticacao = require('./rotas/autenticacao');
+const rotasDeProdutos = require('./rotas/produtos');
+const formatacao = require('./servicos/formatacao');
+
+// As sessões ficam no SQLite: o login resiste a um reinício do servidor.
+const ArmazenamentoSequelize = criarArmazenamento(session.Store);
+
+function criarApp() {
+  const app = express();
+  const armazenamento = new ArmazenamentoSequelize({
+    db: sequelize,
+    tableName: 'sessoes',
+  });
+
+  app.set('view engine', 'ejs');
+  app.set('views', path.join(__dirname, 'views'));
+  // Funções que todos os templates podem usar.
+  app.locals.formatarPreco = formatacao.formatarPreco;
+  app.locals.situacaoDoEstoque = formatacao.situacaoDoEstoque;
+
+  // A ordem dos app.use abaixo é importante.
+
+  // 1. Cabeçalhos de segurança.
+  app.use(
+    helmet({
+      // O projeto roda em HTTP no servidor local, sem HTTPS.
+      strictTransportSecurity: false,
+      contentSecurityPolicy: {
+        directives: { upgradeInsecureRequests: null },
+      },
+    })
+  );
+  // 2. Arquivos públicos (CSS).
+  app.use(express.static(path.join(__dirname, 'public')));
+  // 3. Leitura dos dados enviados pelos formulários.
+  app.use(express.urlencoded({ extended: false, limit: '20kb' }));
+  // 4. Sessão.
+  app.use(
+    session({
+      name: 'estoque.sid',
+      secret: config.segredoSessao,
+      store: armazenamento,
+      resave: false,
+      saveUninitialized: false,
+      rolling: true,
+      cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: false, // Mude para true quando publicar com HTTPS.
+        maxAge: 8 * 60 * 60 * 1000, // expira após 8 horas sem uso
+      },
+    })
+  );
+  // 5. Dados que as páginas usam.
+  app.use((req, res, next) =&gt; {
+    res.locals.caminho = req.path;
+    next();
+  });
+  app.use(criarToken);
+  app.use(mensagens);
+  app.use(carregarUsuario);
+  // 6. Proteção dos formulários.
+  app.use(conferirToken);
+
+  // 7. Rotas.
+  app.get('/', (req, res) =&gt; {
+    res.redirect(res.locals.usuario ? '/produtos' : '/login');
+  });
+  app.use(criarRotasDeAutenticacao());
+  app.use('/produtos', rotasDeProdutos);
+
+  // 8. Nenhuma rota respondeu: página não encontrada.
+  app.use((req, res) =&gt; {
+    res.status(404).render('erro', {
+      titulo: 'Página não encontrada',
+      explicacao: 'O endereço informado não existe.',
+    });
+  });
+
+  // 9. Erros. O Express 5 envia para cá também os erros de funções async.
+  app.use((erro, req, res, next) =&gt; {
+    console.error(erro);
+    if (res.headersSent) return next(erro);
+    const status = erro.status &gt;= 400 &amp;&amp; erro.status &lt; 500 ? erro.status : 500;
+    // O erro pode ter acontecido antes de estes valores existirem.
+    res.locals.usuario ??= null;
+    res.locals.mensagem ??= null;
+    res.locals.tokenCsrf ??= '';
+    res.locals.caminho ??= req.path;
+    res.status(status).render('erro', {
+      titulo: 'Algo deu errado',
+      explicacao: 'Não foi possível concluir a operação. Tente novamente.',
+    });
+  });
+
+  return { app, armazenamento };
+}
+
+module.exports = criarApp;
+</code></pre>
+<p>Fim do arquivo app.js.</p>
+<h4>Arquivo server.js</h4>
+<pre><code data-arquivo="server.js">// Arquivo de entrada do sistema. Para iniciar: npm start
+const config = require('./config');
+const { sequelize } = require('./modelos/associacoes');
+const criarApp = require('./app');
+
+async function iniciar() {
+  const { app, armazenamento } = criarApp();
+
+  await sequelize.authenticate();
+  // Cria as tabelas que ainda não existem. Não altera tabelas já criadas.
+  await sequelize.sync();
+  await armazenamento.sync();
+
+  // 127.0.0.1: somente este computador consegue acessar.
+  app.listen(config.porta, '127.0.0.1', (erro) =&gt; {
+    if (erro) {
+      console.error(`Não foi possível iniciar o servidor: ${erro.message}`);
+      process.exit(1);
+    }
+    console.log(`Servidor pronto em http://localhost:${config.porta}`);
+    console.log('Para encerrar, pressione Ctrl+C.');
+  });
+}
+
+iniciar().catch((erro) =&gt; {
+  console.error('Falha ao iniciar:', erro);
+  process.exit(1);
+});
+</code></pre>
+<p>Fim do arquivo server.js.</p>
+<h4>Verificação da etapa 5</h4>
+<pre><code>node -e "require('./app')(); console.log('Aplicativo montado')"</code></pre>
+<p>Ainda não use o navegador: faltam os templates.</p>
+
+<h3 id="etapa-6-templates-ejs">Etapa 6: templates EJS</h3>
+<table>
+<caption>Marcações do EJS usadas no projeto</caption>
+<thead><tr><th scope="col">Marcação</th><th scope="col">Efeito</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>&lt;% ... %&gt;</code></th><td>Executa JavaScript, como <code>if</code> e <code>for</code>, sem escrever nada</td></tr>
+<tr><th scope="row"><code>&lt;%= valor %&gt;</code></th><td>Escreve o valor escapando o HTML. Use para tudo o que veio do usuário ou do banco</td></tr>
+<tr><th scope="row"><code>&lt;%- valor %&gt;</code></th><td>Escreve sem escapar. Aqui, use somente em <code>include</code> e em textos fixos que você mesmo escreveu no template</td></tr>
+</tbody>
+</table>
+<p>Em parciais, um valor opcional é lido como <code>locals.dica</code>. Assim não ocorre erro quando ele não é enviado.</p>
+<h4>Arquivo views/parciais/inicio.ejs</h4>
+<pre><code data-arquivo="views/parciais/inicio.ejs">&lt;!doctype html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;&lt;%= locals.erros &amp;&amp; locals.erros.length ? 'Erro: ' : '' %&gt;&lt;%= titulo %&gt; - Controle de Estoque&lt;/title&gt;
+  &lt;link rel="stylesheet" href="/css/estilo.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;a class="pular" href="#conteudo"&gt;Pular para o conteúdo principal&lt;/a&gt;
+  &lt;header&gt;
+    &lt;p class="marca"&gt;Controle de Estoque&lt;/p&gt;
+    &lt;nav aria-label="Principal"&gt;
+      &lt;ul&gt;
+        &lt;% if (usuario) { %&gt;
+          &lt;li&gt;&lt;a href="/produtos" &lt;%- caminho === '/produtos' ? 'aria-current="page"' : '' %&gt;&gt;Produtos&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href="/produtos/novo" &lt;%- caminho === '/produtos/novo' ? 'aria-current="page"' : '' %&gt;&gt;Cadastrar produto&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;
+            &lt;form action="/sair" method="post"&gt;
+              &lt;input type="hidden" name="_csrf" value="&lt;%= tokenCsrf %&gt;"&gt;
+              &lt;button type="submit"&gt;Sair&lt;/button&gt;
+            &lt;/form&gt;
+          &lt;/li&gt;
+        &lt;% } else { %&gt;
+          &lt;li&gt;&lt;a href="/login" &lt;%- caminho === '/login' ? 'aria-current="page"' : '' %&gt;&gt;Entrar&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href="/cadastro" &lt;%- caminho === '/cadastro' ? 'aria-current="page"' : '' %&gt;&gt;Criar conta&lt;/a&gt;&lt;/li&gt;
+        &lt;% } %&gt;
+      &lt;/ul&gt;
+    &lt;/nav&gt;
+    &lt;% if (usuario) { %&gt;
+      &lt;p&gt;Conectado como &lt;%= usuario.nome %&gt;&lt;/p&gt;
+    &lt;% } %&gt;
+  &lt;/header&gt;
+  &lt;main id="conteudo" tabindex="-1"&gt;
+    &lt;% if (locals.mensagem) { %&gt;
+      &lt;div class="mensagem &lt;%= mensagem.tipo %&gt;" tabindex="-1" autofocus&gt;
+        &lt;p&gt;&lt;%= mensagem.texto %&gt;&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;% } %&gt;
+</code></pre>
+<p>Fim do arquivo views/parciais/inicio.ejs.</p>
+<h4>Arquivo views/parciais/fim.ejs</h4>
+<pre><code data-arquivo="views/parciais/fim.ejs">  &lt;/main&gt;
+  &lt;footer&gt;
+    &lt;p&gt;Sistema de Controle de Estoque&lt;/p&gt;
+  &lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>Fim do arquivo views/parciais/fim.ejs.</p>
+<h4>Arquivo views/parciais/campo.ejs</h4>
+<pre><code data-arquivo="views/parciais/campo.ejs">&lt;%
+  // Um campo completo: rótulo, dica, erro e input, todos ligados entre si.
+  const erroDoCampo = erros.find((e) =&gt; e.campo === nome);
+  const descricoes = [];
+  if (locals.dica) descricoes.push(`${nome}-dica`);
+  if (erroDoCampo) descricoes.push(`${nome}-erro`);
+%&gt;
+&lt;div class="campo"&gt;
+  &lt;label for="&lt;%= nome %&gt;"&gt;&lt;%= rotulo %&gt;&lt;/label&gt;
+  &lt;% if (locals.dica) { %&gt;
+    &lt;p class="dica" id="&lt;%= nome %&gt;-dica"&gt;&lt;%= locals.dica %&gt;&lt;/p&gt;
+  &lt;% } %&gt;
+  &lt;% if (erroDoCampo) { %&gt;
+    &lt;p class="erro" id="&lt;%= nome %&gt;-erro"&gt;Erro: &lt;%= erroDoCampo.mensagem %&gt;&lt;/p&gt;
+  &lt;% } %&gt;
+  &lt;input id="&lt;%= nome %&gt;" name="&lt;%= nome %&gt;"
+    type="&lt;%= locals.tipo || 'text' %&gt;"
+    value="&lt;%= locals.valor || '' %&gt;"
+    autocomplete="&lt;%= locals.preenchimento || 'off' %&gt;"
+    &lt;% if (locals.teclado) { %&gt; inputmode="&lt;%= locals.teclado %&gt;" &lt;% } %&gt;
+    &lt;% if (locals.maximo) { %&gt; maxlength="&lt;%= locals.maximo %&gt;" &lt;% } %&gt;
+    &lt;% if (descricoes.length) { %&gt; aria-describedby="&lt;%= descricoes.join(' ') %&gt;" &lt;% } %&gt;
+    &lt;% if (erroDoCampo) { %&gt; aria-invalid="true" &lt;% } %&gt;
+    required&gt;
+&lt;/div&gt;
+</code></pre>
+<p>Fim do arquivo views/parciais/campo.ejs.</p>
+<h4>Arquivo views/parciais/resumo-erros.ejs</h4>
+<pre><code data-arquivo="views/parciais/resumo-erros.ejs">&lt;% if (erros.length) { %&gt;
+  &lt;div class="resumo-erros" role="group" aria-labelledby="titulo-erros" tabindex="-1" autofocus&gt;
+    &lt;h2 id="titulo-erros"&gt;&lt;%= erros.length === 1 ? 'Há 1 erro no formulário' : `Há ${erros.length} erros no formulário` %&gt;&lt;/h2&gt;
+    &lt;ul&gt;
+      &lt;% for (const erro of erros) { %&gt;
+        &lt;li&gt;&lt;a href="#&lt;%= erro.campo %&gt;"&gt;&lt;%= erro.mensagem %&gt;&lt;/a&gt;&lt;/li&gt;
+      &lt;% } %&gt;
+    &lt;/ul&gt;
+  &lt;/div&gt;
+&lt;% } %&gt;
+</code></pre>
+<p>Fim do arquivo views/parciais/resumo-erros.ejs.</p>
+<h4>Arquivo views/autenticacao/cadastro.ejs</h4>
+<pre><code data-arquivo="views/autenticacao/cadastro.ejs">&lt;%- include('../parciais/inicio') %&gt;
+&lt;h1&gt;&lt;%= titulo %&gt;&lt;/h1&gt;
+&lt;%- include('../parciais/resumo-erros') %&gt;
+&lt;p&gt;Todos os campos são obrigatórios.&lt;/p&gt;
+&lt;form action="/cadastro" method="post" novalidate&gt;
+  &lt;input type="hidden" name="_csrf" value="&lt;%= tokenCsrf %&gt;"&gt;
+  &lt;%- include('../parciais/campo', {
+    nome: 'nome', rotulo: 'Nome', valor: valores.nome,
+    preenchimento: 'name', maximo: 80 }) %&gt;
+  &lt;%- include('../parciais/campo', {
+    nome: 'email', rotulo: 'E-mail', tipo: 'email', valor: valores.email,
+    preenchimento: 'email', maximo: 254 }) %&gt;
+  &lt;%- include('../parciais/campo', {
+    nome: 'senha', rotulo: 'Senha', tipo: 'password',
+    dica: 'Use pelo menos 8 caracteres.', preenchimento: 'new-password' }) %&gt;
+  &lt;%- include('../parciais/campo', {
+    nome: 'confirmacao', rotulo: 'Confirmação da senha', tipo: 'password',
+    preenchimento: 'new-password' }) %&gt;
+  &lt;button type="submit"&gt;Criar conta&lt;/button&gt;
+&lt;/form&gt;
+&lt;p&gt;Já tem conta? &lt;a href="/login"&gt;Fazer login&lt;/a&gt;&lt;/p&gt;
+&lt;%- include('../parciais/fim') %&gt;
+</code></pre>
+<p>Fim do arquivo views/autenticacao/cadastro.ejs.</p>
+<h4>Arquivo views/autenticacao/login.ejs</h4>
+<pre><code data-arquivo="views/autenticacao/login.ejs">&lt;%- include('../parciais/inicio') %&gt;
+&lt;h1&gt;&lt;%= titulo %&gt;&lt;/h1&gt;
+&lt;%- include('../parciais/resumo-erros') %&gt;
+&lt;p&gt;Todos os campos são obrigatórios.&lt;/p&gt;
+&lt;form action="/login" method="post" novalidate&gt;
+  &lt;input type="hidden" name="_csrf" value="&lt;%= tokenCsrf %&gt;"&gt;
+  &lt;%- include('../parciais/campo', {
+    nome: 'email', rotulo: 'E-mail', tipo: 'email', valor: valores.email,
+    preenchimento: 'username', maximo: 254 }) %&gt;
+  &lt;%- include('../parciais/campo', {
+    nome: 'senha', rotulo: 'Senha', tipo: 'password',
+    preenchimento: 'current-password' }) %&gt;
+  &lt;button type="submit"&gt;Entrar&lt;/button&gt;
+&lt;/form&gt;
+&lt;p&gt;Ainda não tem conta? &lt;a href="/cadastro"&gt;Criar conta&lt;/a&gt;&lt;/p&gt;
+&lt;%- include('../parciais/fim') %&gt;
+</code></pre>
+<p>Fim do arquivo views/autenticacao/login.ejs.</p>
+<h4>Arquivo views/produtos/lista.ejs</h4>
+<pre><code data-arquivo="views/produtos/lista.ejs">&lt;%- include('../parciais/inicio') %&gt;
+&lt;h1&gt;&lt;%= titulo %&gt;&lt;/h1&gt;
+
+&lt;form action="/produtos" method="get" role="search" aria-label="Produtos"&gt;
+  &lt;div class="campo"&gt;
+    &lt;label for="busca"&gt;Buscar por código, nome ou categoria&lt;/label&gt;
+    &lt;input id="busca" name="busca" type="search" value="&lt;%= busca %&gt;" maxlength="100"&gt;
+  &lt;/div&gt;
+  &lt;button type="submit"&gt;Buscar&lt;/button&gt;
+  &lt;% if (busca) { %&gt;
+    &lt;a href="/produtos"&gt;Limpar busca&lt;/a&gt;
+  &lt;% } %&gt;
+&lt;/form&gt;
+
+&lt;% if (totalCadastrado === 0) { %&gt;
+  &lt;p&gt;Nenhum produto cadastrado. &lt;a href="/produtos/novo"&gt;Cadastrar o primeiro produto&lt;/a&gt;&lt;/p&gt;
+&lt;% } else if (produtos.length === 0) { %&gt;
+  &lt;p&gt;Nenhum produto encontrado para &lt;%= busca %&gt;.&lt;/p&gt;
+&lt;% } else { %&gt;
+  &lt;p&gt;&lt;%= produtos.length === 1 ? '1 produto na tabela.' : `${produtos.length} produtos na tabela.` %&gt;&lt;/p&gt;
+  &lt;div class="area-tabela" role="region" aria-labelledby="legenda-produtos" tabindex="0"&gt;
+    &lt;table&gt;
+      &lt;caption id="legenda-produtos"&gt;Produtos em estoque, em ordem alfabética&lt;/caption&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;
+          &lt;th scope="col"&gt;Produto&lt;/th&gt;
+          &lt;th scope="col"&gt;Código&lt;/th&gt;
+          &lt;th scope="col"&gt;Categoria&lt;/th&gt;
+          &lt;th scope="col"&gt;Quantidade&lt;/th&gt;
+          &lt;th scope="col"&gt;Estoque mínimo&lt;/th&gt;
+          &lt;th scope="col"&gt;Situação&lt;/th&gt;
+          &lt;th scope="col"&gt;Preço unitário&lt;/th&gt;
+          &lt;th scope="col"&gt;Ações&lt;/th&gt;
+        &lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;
+        &lt;% for (const produto of produtos) { %&gt;
+          &lt;% const situacao = situacaoDoEstoque(produto); %&gt;
+          &lt;tr&gt;
+            &lt;th scope="row"&gt;&lt;%= produto.nome %&gt;&lt;/th&gt;
+            &lt;td&gt;&lt;%= produto.codigo %&gt;&lt;/td&gt;
+            &lt;td&gt;&lt;%= produto.categoria %&gt;&lt;/td&gt;
+            &lt;td&gt;&lt;%= produto.quantidade %&gt;&lt;/td&gt;
+            &lt;td&gt;&lt;%= produto.quantidadeMinima %&gt;&lt;/td&gt;
+            &lt;td class="&lt;%= situacao === 'Normal' ? '' : 'alerta' %&gt;"&gt;&lt;%= situacao %&gt;&lt;/td&gt;
+            &lt;td&gt;&lt;%= formatarPreco(produto.precoCentavos) %&gt;&lt;/td&gt;
+            &lt;td&gt;
+              &lt;ul class="acoes"&gt;
+                &lt;li&gt;&lt;a href="/produtos/&lt;%= produto.id %&gt;/movimentar"&gt;Movimentar &lt;span class="so-leitor"&gt;&lt;%= produto.nome %&gt;&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href="/produtos/&lt;%= produto.id %&gt;/editar"&gt;Editar &lt;span class="so-leitor"&gt;&lt;%= produto.nome %&gt;&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a href="/produtos/&lt;%= produto.id %&gt;/excluir"&gt;Excluir &lt;span class="so-leitor"&gt;&lt;%= produto.nome %&gt;&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/td&gt;
+          &lt;/tr&gt;
+        &lt;% } %&gt;
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;% } %&gt;
+&lt;%- include('../parciais/fim') %&gt;
+</code></pre>
+<p>Fim do arquivo views/produtos/lista.ejs.</p>
+<h4>Arquivo views/produtos/formulario.ejs</h4>
+<pre><code data-arquivo="views/produtos/formulario.ejs">&lt;%- include('../parciais/inicio') %&gt;
+&lt;h1&gt;&lt;%= titulo %&gt;&lt;/h1&gt;
+&lt;%- include('../parciais/resumo-erros') %&gt;
+&lt;p&gt;Todos os campos são obrigatórios.&lt;/p&gt;
+&lt;form action="&lt;%= acao %&gt;" method="post" novalidate&gt;
+  &lt;input type="hidden" name="_csrf" value="&lt;%= tokenCsrf %&gt;"&gt;
+  &lt;%- include('../parciais/campo', {
+    nome: 'codigo', rotulo: 'Código', valor: valores.codigo,
+    dica: 'Exemplo: PAR-001. Não pode repetir.', maximo: 30 }) %&gt;
+  &lt;%- include('../parciais/campo', {
+    nome: 'nome', rotulo: 'Nome do produto', valor: valores.nome,
+    maximo: 100 }) %&gt;
+  &lt;%- include('../parciais/campo', {
+    nome: 'categoria', rotulo: 'Categoria', valor: valores.categoria,
+    maximo: 50 }) %&gt;
+  &lt;% if (!produto) { %&gt;
+    &lt;%- include('../parciais/campo', {
+      nome: 'quantidade', rotulo: 'Quantidade inicial',
+      valor: valores.quantidade, teclado: 'numeric' }) %&gt;
+  &lt;% } else { %&gt;
+    &lt;p&gt;Quantidade atual: &lt;%= produto.quantidade %&gt;. Para alterá-la, use &lt;a href="/produtos/&lt;%= produto.id %&gt;/movimentar"&gt;Movimentar estoque&lt;/a&gt;.&lt;/p&gt;
+  &lt;% } %&gt;
+  &lt;%- include('../parciais/campo', {
+    nome: 'quantidadeMinima', rotulo: 'Estoque mínimo',
+    valor: valores.quantidadeMinima, teclado: 'numeric',
+    dica: 'O sistema avisa quando o estoque chegar a este número.' }) %&gt;
+  &lt;%- include('../parciais/campo', {
+    nome: 'preco', rotulo: 'Preço unitário em reais', valor: valores.preco,
+    dica: 'Exemplo: 12,50', teclado: 'decimal' }) %&gt;
+  &lt;button type="submit"&gt;Salvar produto&lt;/button&gt;
+  &lt;a href="/produtos"&gt;Cancelar&lt;/a&gt;
+&lt;/form&gt;
+&lt;%- include('../parciais/fim') %&gt;
+</code></pre>
+<p>Fim do arquivo views/produtos/formulario.ejs.</p>
+<h4>Arquivo views/produtos/movimentar.ejs</h4>
+<pre><code data-arquivo="views/produtos/movimentar.ejs">&lt;%- include('../parciais/inicio') %&gt;
+&lt;h1&gt;&lt;%= titulo %&gt;&lt;/h1&gt;
+&lt;%- include('../parciais/resumo-erros') %&gt;
+&lt;p&gt;Quantidade atual: &lt;%= produto.quantidade %&gt;&lt;/p&gt;
+&lt;% const erroTipo = erros.find((e) =&gt; e.campo === 'tipo'); %&gt;
+&lt;form action="/produtos/&lt;%= produto.id %&gt;/movimentar" method="post" novalidate&gt;
+  &lt;input type="hidden" name="_csrf" value="&lt;%= tokenCsrf %&gt;"&gt;
+  &lt;fieldset id="tipo" tabindex="-1" &lt;%- erroTipo ? 'aria-describedby="tipo-erro"' : '' %&gt;&gt;
+    &lt;legend&gt;Tipo de movimentação&lt;/legend&gt;
+    &lt;% if (erroTipo) { %&gt;
+      &lt;p class="erro" id="tipo-erro"&gt;Erro: &lt;%= erroTipo.mensagem %&gt;&lt;/p&gt;
+    &lt;% } %&gt;
+    &lt;div&gt;
+      &lt;input type="radio" id="tipo-entrada" name="tipo" value="entrada" &lt;%= valores.tipo === 'entrada' ? 'checked' : '' %&gt;&gt;
+      &lt;label for="tipo-entrada"&gt;Entrada (aumenta o estoque)&lt;/label&gt;
+    &lt;/div&gt;
+    &lt;div&gt;
+      &lt;input type="radio" id="tipo-saida" name="tipo" value="saida" &lt;%= valores.tipo === 'saida' ? 'checked' : '' %&gt;&gt;
+      &lt;label for="tipo-saida"&gt;Saída (diminui o estoque)&lt;/label&gt;
+    &lt;/div&gt;
+  &lt;/fieldset&gt;
+  &lt;%- include('../parciais/campo', {
+    nome: 'quantidade', rotulo: 'Quantidade movimentada',
+    valor: valores.quantidade, teclado: 'numeric' }) %&gt;
+  &lt;button type="submit"&gt;Registrar movimentação&lt;/button&gt;
+  &lt;a href="/produtos"&gt;Cancelar&lt;/a&gt;
+&lt;/form&gt;
+&lt;%- include('../parciais/fim') %&gt;
+</code></pre>
+<p>Fim do arquivo views/produtos/movimentar.ejs.</p>
+<h4>Arquivo views/produtos/excluir.ejs</h4>
+<pre><code data-arquivo="views/produtos/excluir.ejs">&lt;%- include('../parciais/inicio') %&gt;
+&lt;h1&gt;&lt;%= titulo %&gt;&lt;/h1&gt;
+&lt;p&gt;Confirma a exclusão do produto &lt;strong&gt;&lt;%= produto.nome %&gt;&lt;/strong&gt;, código &lt;%= produto.codigo %&gt;, com &lt;%= produto.quantidade %&gt; em estoque? Esta ação não pode ser desfeita.&lt;/p&gt;
+&lt;form action="/produtos/&lt;%= produto.id %&gt;/excluir" method="post"&gt;
+  &lt;input type="hidden" name="_csrf" value="&lt;%= tokenCsrf %&gt;"&gt;
+  &lt;button type="submit" class="perigo"&gt;Sim, excluir produto&lt;/button&gt;
+  &lt;a href="/produtos"&gt;Cancelar&lt;/a&gt;
+&lt;/form&gt;
+&lt;%- include('../parciais/fim') %&gt;
+</code></pre>
+<p>Fim do arquivo views/produtos/excluir.ejs.</p>
+<h4>Arquivo views/erro.ejs</h4>
+<pre><code data-arquivo="views/erro.ejs">&lt;%- include('parciais/inicio') %&gt;
+&lt;h1&gt;&lt;%= titulo %&gt;&lt;/h1&gt;
+&lt;p&gt;&lt;%= explicacao %&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href="/"&gt;Ir para a página inicial&lt;/a&gt;&lt;/p&gt;
+&lt;%- include('parciais/fim') %&gt;
+</code></pre>
+<p>Fim do arquivo views/erro.ejs.</p>
+<h4>Verificação da etapa 6</h4>
+<pre><code>npm start</code></pre>
+<p>Resultado esperado: “Servidor pronto em http://localhost:3000”. Abra esse endereço no navegador. A página de login deve aparecer, ainda sem estilo. Crie uma conta, faça login e cadastre um produto. Para encerrar o servidor, volte ao terminal e pressione Ctrl+C.</p>
+
+<h3 id="etapa-7-estilo">Etapa 7: estilo</h3>
+<p>O CSS não usa imagens nem fontes da internet. Ele mantém o foco visível, adapta a página a telas estreitas e esconde apenas visualmente os textos destinados ao leitor de tela.</p>
+<h4>Arquivo public/css/estilo.css</h4>
+<pre><code data-arquivo="public/css/estilo.css">/* Somente fontes do sistema, sem imagens. */
+:root {
+  --texto: #1a1a1a;
+  --fundo: #ffffff;
+  --suave: #f2f4f7;
+  --destaque: #0b4f8a;
+  --erro: #a4161a;
+  --sucesso: #1b5e20;
+  --borda: #5f6b7a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+header, main, footer { padding: 1rem clamp(1rem, 4vw, 3rem); }
+header { background: var(--suave); border-bottom: 3px solid var(--destaque); }
+footer { border-top: 1px solid var(--borda); }
+.marca { margin: 0; font-size: 1.4rem; font-weight: 700; }
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+nav form { margin: 0; }
+[aria-current="page"] { font-weight: 700; }
+
+a { color: var(--destaque); }
+
+/* O foco precisa ser sempre bem visível. */
+:focus-visible, [autofocus]:focus { outline: 3px solid #b45309; outline-offset: 2px; }
+
+/* O link "pular" só aparece quando recebe o foco. */
+.pular { position: absolute; left: -999rem; }
+.pular:focus { position: static; display: inline-block; padding: 0.5rem 1rem; }
+
+/* Texto escondido da tela, mas lido pelo leitor de tela.
+   Nunca use display: none para isso, porque o NVDA também deixa de ler. */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.campo { margin-bottom: 1.25rem; }
+.campo label { display: block; font-weight: 600; }
+.campo input { width: 100%; max-width: 28rem; }
+input:not([type="radio"]) {
+  padding: 0.5rem;
+  font: inherit;
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+}
+input[aria-invalid="true"] { border: 2px solid var(--erro); }
+.dica { margin: 0; color: #3d4752; }
+.erro { margin: 0; color: var(--erro); font-weight: 700; }
+fieldset { margin: 0 0 1.25rem; border: 1px solid var(--borda); }
+
+button {
+  padding: 0.5rem 1.25rem;
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--destaque);
+  border: 2px solid var(--destaque);
+  border-radius: 4px;
+  cursor: pointer;
+}
+button.perigo { background: var(--erro); border-color: var(--erro); }
+
+.mensagem, .resumo-erros {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 6px solid var(--destaque);
+  background: var(--suave);
+}
+.mensagem.sucesso { border-color: var(--sucesso); }
+.resumo-erros { border-color: var(--erro); }
+.resumo-erros h2 { font-size: 1.15rem; }
+
+.area-tabela { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+caption { text-align: left; font-weight: 700; padding: 0.5rem 0; }
+th, td { padding: 0.5rem; border: 1px solid var(--borda); text-align: left; }
+thead th { background: var(--suave); }
+.alerta { color: var(--erro); font-weight: 700; }
+.acoes { margin: 0; padding: 0; list-style: none; }
+</code></pre>
+<p>Fim do arquivo public/css/estilo.css.</p>
+<h4>Verificação da etapa 7</h4>
+<p>Com o servidor ligado, atualize a página. Abra <code>http://localhost:3000/css/estilo.css</code>: o texto do CSS deve aparecer. Se possível, peça a uma pessoa que enxergue para conferir o visual, com zoom de 100% e de 200%.</p>
+
+<h2 id="como-a-acessibilidade-foi-construida">Como a acessibilidade foi construída</h2>
+<p>Use sempre primeiro o HTML nativo. ARIA só entra onde o HTML não basta. Estes são os pontos que você deve preservar ao alterar o projeto.</p>
+<h3 id="em-todas-as-paginas">Em todas as páginas</h3>
+<ul>
+  <li><code>lang="pt-BR"</code>, para o sintetizador usar o idioma certo.</li>
+  <li>Título diferente em cada página, começando com “Erro:” quando o formulário é recusado.</li>
+  <li>Um único <code>h1</code> por página.</li>
+  <li>Regiões <code>header</code>, <code>nav</code>, <code>main</code> e <code>footer</code>, além do link para pular ao conteúdo.</li>
+  <li><code>aria-current="page"</code> no link da página atual.</li>
+  <li>Links e botões de verdade. Nunca use uma <code>div</code> clicável.</li>
+</ul>
+<h3 id="formularios">Formulários</h3>
+<ul>
+  <li>Todo campo tem um <code>label</code> ligado pelo par <code>for</code> e <code>id</code>. Um placeholder não substitui o rótulo.</li>
+  <li>Dica e erro são ligados ao campo com <code>aria-describedby</code>; o campo errado recebe <code>aria-invalid="true"</code>.</li>
+  <li>O resumo de erros recebe o foco ao carregar. Cada item é um link para o campo.</li>
+  <li><code>novalidate</code> desativa os balões de validação do navegador, para que as mensagens sejam sempre as do sistema. A validação real é a do servidor.</li>
+  <li>Quantidades usam campo de texto com <code>inputmode="numeric"</code>. Assim não há setas que mudam o valor sem querer.</li>
+  <li>Opções de entrada e saída ficam em um <code>fieldset</code> com <code>legend</code>.</li>
+  <li><code>autocomplete</code> ajuda o navegador e o gerenciador de senhas. Não bloqueie a colagem de senhas.</li>
+  <li>Os campos de senha são apagados quando há erro, por segurança.</li>
+</ul>
+<h3 id="mensagens">Mensagens</h3>
+<p>Depois do redirecionamento, a mensagem recebe <code>autofocus</code> e <code>tabindex="-1"</code>. Ela pode receber o foco sem entrar na ordem normal do Tab. O projeto não depende de regiões dinâmicas, porque cada resultado vem em uma página nova.</p>
+<h3 id="tabela-de-produtos">Tabela de produtos</h3>
+<ul>
+  <li><code>caption</code> dá nome à tabela.</li>
+  <li><code>thead</code> contém os cabeçalhos, com <code>scope="col"</code>; <code>tbody</code> contém os produtos.</li>
+  <li>O nome do produto é o cabeçalho da linha, com <code>scope="row"</code>. Ele vem na primeira coluna.</li>
+  <li>Os links incluem o nome do produto, como “Editar Parafuso”. Assim, fazem sentido na lista de links do NVDA. A parte repetida fica escondida só visualmente, com a classe <code>so-leitor</code>.</li>
+  <li>A situação é escrita em texto. A cor é apenas um reforço.</li>
+  <li>A área ao redor permite rolar a tabela pelo teclado em telas estreitas.</li>
+</ul>
+
+<h2 id="roteiro-de-testes-com-o-nvda">Roteiro de testes com o NVDA</h2>
+<p>As frases exatas variam com a versão do NVDA, o navegador e suas configurações. Avalie se a <em>informação</em> esperada é anunciada. Teste no navegador que o professor provavelmente usará e, se der tempo, em um segundo.</p>
+<table>
+<caption>Comandos do NVDA no modo de navegação</caption>
+<thead><tr><th scope="col">Comando</th><th scope="col">Função</th></tr></thead>
+<tbody>
+<tr><th scope="row">H e 1</th><td>Próximo título; próximo título de nível 1</td></tr>
+<tr><th scope="row">D</th><td>Próxima região da página</td></tr>
+<tr><th scope="row">F, E e B</th><td>Próximo campo de formulário, campo de edição ou botão</td></tr>
+<tr><th scope="row">K</th><td>Próximo link</td></tr>
+<tr><th scope="row">T</th><td>Próxima tabela</td></tr>
+<tr><th scope="row">Ctrl+Alt+setas</th><td>Andar pelas células da tabela</td></tr>
+<tr><th scope="row">NVDA+F7</th><td>Lista de elementos</td></tr>
+<tr><th scope="row">NVDA+Espaço</th><td>Alternar entre modo de navegação e modo de foco</td></tr>
+<tr><th scope="row">NVDA+T</th><td>Ler o título da janela</td></tr>
+<tr><th scope="row">NVDA+Tab</th><td>Informar o elemento com foco</td></tr>
+</tbody>
+</table>
+<table>
+<caption>Cenários de teste. Marque cada um somente depois de ouvir o resultado</caption>
+<thead><tr><th scope="col">Cenário</th><th scope="col">O que fazer</th><th scope="col">O que deve ser informado</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. Estrutura</th><td>Abrir o login e usar D, 1 e Tab</td><td>Regiões, título “Entrar”, link para pular como primeiro item do Tab</td></tr>
+<tr><th scope="row">2. Rótulos</th><td>Percorrer o cadastro com Tab</td><td>Nome e tipo de cada campo, obrigatoriedade e a dica da senha</td></tr>
+<tr><th scope="row">3. Erros</th><td>Enviar o cadastro vazio</td><td>Título com “Erro:”, foco no resumo com a quantidade de erros</td></tr>
+<tr><th scope="row">4. Corrigir erro</th><td>Ativar um link do resumo</td><td>Foco no campo certo, com a mensagem de erro e a indicação de inválido</td></tr>
+<tr><th scope="row">5. Sucesso</th><td>Criar conta e entrar</td><td>As mensagens “Conta criada” e “Login realizado”</td></tr>
+<tr><th scope="row">6. Menu</th><td>Percorrer a navegação principal</td><td>Qual é a página atual</td></tr>
+<tr><th scope="row">7. Tabela</th><td>Com ao menos dois produtos, usar T e Ctrl+Alt+setas</td><td>Nome da tabela, cabeçalho da coluna ao mudar de coluna e nome do produto ao mudar de linha</td></tr>
+<tr><th scope="row">8. Ações</th><td>Abrir a lista de links com NVDA+F7</td><td>Nomes completos, como “Excluir Parafuso”</td></tr>
+<tr><th scope="row">9. Movimentação</th><td>Escolher o tipo com as setas e pedir uma saída maior que o saldo</td><td>Nome do grupo, opção marcada e erro de estoque insuficiente</td></tr>
+<tr><th scope="row">10. Exclusão</th><td>Abrir a confirmação, cancelar e depois confirmar</td><td>Qual produto será excluído; ao confirmar, mensagem de sucesso</td></tr>
+<tr><th scope="row">11. Busca</th><td>Buscar um termo existente e outro inexistente</td><td>Título com o termo; quantidade de resultados ou aviso de que nada foi encontrado, na página</td></tr>
+<tr><th scope="row">12. Só teclado</th><td>Fazer o fluxo completo sem mouse</td><td>Nenhum ponto em que o foco fique preso ou uma ação fique inacessível</td></tr>
+</tbody>
+</table>
+<p>Se a mensagem de sucesso ou o resumo não forem anunciados sozinhos, confira o foco com NVDA+Tab e anote o navegador usado. Na busca, o foco não é movido: leia a quantidade de resultados navegando pela página.</p>
+
+<h2 id="seguranca">Segurança</h2>
+<table>
+<caption>Riscos e proteções do projeto</caption>
+<thead><tr><th scope="col">Risco</th><th scope="col">Proteção</th><th scope="col">Onde está</th></tr></thead>
+<tbody>
+<tr><th scope="row">Vazamento de senhas</th><td>Hash bcrypt com custo 12; limite de 72 bytes</td><td>rotas/autenticacao.js e validacao.js</td></tr>
+<tr><th scope="row">Adivinhação de senha</th><td>Bloqueio temporário após 10 tentativas sem sucesso, por endereço IP. A contagem zera se o servidor reiniciar</td><td>rotas/autenticacao.js</td></tr>
+<tr><th scope="row">Fixação e roubo de sessão</th><td>Novo identificador no login; cookie httpOnly e sameSite</td><td>app.js e rotas/autenticacao.js</td></tr>
+<tr><th scope="row">CSRF</th><td>Token secreto em todos os formulários POST</td><td>middlewares/csrf.js</td></tr>
+<tr><th scope="row">XSS, código injetado na página</th><td>Escape com <code>&lt;%= %&gt;</code> e política de conteúdo do helmet</td><td>views e app.js</td></tr>
+<tr><th scope="row">Injeção de SQL</th><td>Consultas pelo Sequelize; o único literal recebe um número validado</td><td>rotas/produtos.js</td></tr>
+<tr><th scope="row">Acesso ao produto de outra conta</th><td>Busca por id e dono</td><td>rotas/produtos.js</td></tr>
+<tr><th scope="row">Estoque negativo</th><td>Atualização condicional em um único comando</td><td>rotas/produtos.js</td></tr>
+</tbody>
+</table>
+<p>Ao criar um formulário POST novo, inclua o campo oculto <code>_csrf</code>. Sem ele, o envio é recusado.</p>
+
+<h2 id="checklist-de-testes-funcionais">Checklist de testes funcionais</h2>
+<table>
+<caption>Testes para repetir antes da entrega</caption>
+<thead><tr><th scope="col">Teste</th><th scope="col">Resultado esperado</th></tr></thead>
+<tbody>
+<tr><th scope="row">Abrir /produtos sem login</th><td>Volta ao login com aviso</td></tr>
+<tr><th scope="row">Entrar sem ter conta</th><td>“E-mail ou senha incorretos”</td></tr>
+<tr><th scope="row">Cadastrar com campos vazios</th><td>Lista com os 4 erros</td></tr>
+<tr><th scope="row">Usar um e-mail já cadastrado</th><td>Aviso de conta existente</td></tr>
+<tr><th scope="row">Criar uma conta válida</th><td>Vai ao login, sem conectar sozinho</td></tr>
+<tr><th scope="row">Fazer login</th><td>Lista de produtos e mensagem de boas-vindas</td></tr>
+<tr><th scope="row">Cadastrar produto com preço 1.234,5</th><td>Tabela mostra R$ 1.234,50</td></tr>
+<tr><th scope="row">Repetir o código de um produto</th><td>Aviso de código repetido</td></tr>
+<tr><th scope="row">Usar quantidade -1 ou preço com letras</th><td>Erros nos campos correspondentes</td></tr>
+<tr><th scope="row">Buscar “fixacao” havendo a categoria “Fixação”</th><td>O produto aparece</td></tr>
+<tr><th scope="row">Editar um produto</th><td>Dados mudam; quantidade permanece</td></tr>
+<tr><th scope="row">Registrar uma entrada e uma saída</th><td>Saldo correto</td></tr>
+<tr><th scope="row">Pedir saída maior que o saldo</th><td>Operação recusada e saldo inalterado</td></tr>
+<tr><th scope="row">Reduzir até o mínimo e depois a zero</th><td>“Estoque baixo” e depois “Sem estoque”</td></tr>
+<tr><th scope="row">Cancelar uma exclusão</th><td>Produto continua na lista</td></tr>
+<tr><th scope="row">Confirmar uma exclusão</th><td>Produto some</td></tr>
+<tr><th scope="row">Criar uma segunda conta, depois de sair</th><td>Não vê os produtos da primeira</td></tr>
+<tr><th scope="row">Sair e usar o botão Voltar</th><td>O estoque não pode ser operado; ao recarregar, pede login</td></tr>
+<tr><th scope="row">Reiniciar o servidor com .env configurado</th><td>Produtos e login continuam</td></tr>
+<tr><th scope="row">Abrir um endereço inexistente</th><td>Página “Página não encontrada”</td></tr>
+</tbody>
+</table>
+
+<h2 id="erros-comuns-e-solucoes">Erros comuns e soluções</h2>
+<table>
+<caption>Diagnóstico rápido. Leia primeiro a mensagem completa no terminal</caption>
+<thead><tr><th scope="col">Sintoma</th><th scope="col">Causa provável</th><th scope="col">O que fazer</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cannot find module</th><td>Pacote não instalado, ou caminho ou nome de arquivo errado</td><td>Executar <code>npm install</code> e comparar o caminho do <code>require</code> com a estrutura de pastas</td></tr>
+<tr><th scope="row">EADDRINUSE</th><td>A porta 3000 já está em uso</td><td>Encerrar o outro servidor com Ctrl+C, ou mudar PORT no .env</td></tr>
+<tr><th scope="row">Failed to lookup view</th><td>Template com nome errado ou fora da pasta</td><td>Conferir a pasta <code>views</code></td></tr>
+<tr><th scope="row">Alguma variável is not defined, em um .ejs</th><td>A rota não enviou o valor, ou há erro de digitação</td><td>Comparar com o objeto passado em <code>render</code></td></tr>
+<tr><th scope="row">no such column</th><td>O modelo mudou, mas a tabela é antiga</td><td><code>sync()</code> não altera tabelas. Somente com dados de teste: parar o servidor, apagar <code>estoque.sqlite</code> e iniciar de novo. Isso apaga contas, produtos e sessões</td></tr>
+<tr><th scope="row">Formulário expirado</th><td>Falta o campo <code>_csrf</code>, ou a página ficou aberta e a sessão mudou</td><td>Conferir o formulário e recarregar a página</td></tr>
+<tr><th scope="row">Login cai a cada reinício</th><td>SESSION_SECRET não foi lido</td><td>Conferir o nome e a codificação do .env</td></tr>
+<tr><th scope="row">Muitas tentativas</th><td>Limite de login atingido</td><td>Aguardar 15 minutos; durante o desenvolvimento, reiniciar o servidor</td></tr>
+<tr><th scope="row">Página sem estilo</th><td>CSS no caminho errado</td><td>O arquivo deve ser <code>public/css/estilo.css</code></td></tr>
+<tr><th scope="row">Acentos trocados por símbolos</th><td>Arquivo salvo em outra codificação</td><td>Salvar como UTF-8 no VS Code</td></tr>
+</tbody>
+</table>
+
+<h2 id="cronograma-ate-a-entrega">Cronograma até a entrega</h2>
+<table>
+<caption>Plano sugerido</caption>
+<thead><tr><th scope="col">Data</th><th scope="col">Meta</th></tr></thead>
+<tbody>
+<tr><th scope="row">Sábado, 28/11</th><td>Preparar o ambiente e concluir as etapas 1 e 2</td></tr>
+<tr><th scope="row">Domingo, 29/11</th><td>Concluir as etapas 3 a 5</td></tr>
+<tr><th scope="row">Segunda, 30/11</th><td>Concluir as etapas 6 e 7</td></tr>
+<tr><th scope="row">Terça, 01/12</th><td>Fazer o checklist funcional e os testes com o NVDA; corrigir falhas</td></tr>
+<tr><th scope="row">Quarta, 02/12</th><td>Conferir o visual, testar uma instalação do zero e ensaiar a apresentação</td></tr>
+<tr><th scope="row">Quinta, 03/12</th><td>Entrega. Fazer apenas uma conferência final</td></tr>
+</tbody>
+</table>
+<p>Faça um commit ao fim de cada etapa aprovada. Antes de cada um, rode <code>git status</code> e confira que <code>.env</code> e <code>estoque.sqlite</code> não aparecem.</p>
+
+<h2 id="entrega-e-apresentacao">Entrega e apresentação</h2>
+<h3 id="testar-uma-instalacao-do-zero">Testar uma instalação do zero</h3>
+<p>Envie o código, o <code>package.json</code>, o <code>package-lock.json</code> e o <code>.env.example</code>. Não envie <code>node_modules</code>, <code>.env</code> nem o banco. Em uma cópia limpa do projeto, execute:</p>
+<pre><code>npm ci</code></pre>
+<pre><code>npm start</code></pre>
+<p>Sem <code>.env</code>, o sistema funciona com um segredo temporário e mostra um aviso. Para evitar o aviso, configure o arquivo como no capítulo de preparação. Confirme no Google Classroom o formato de entrega pedido.</p>
+<h3 id="atualizar-o-readme">Atualizar o README</h3>
+<p>Descreva o que o sistema faz, o requisito de Node.js 22 ou mais novo, os dois comandos acima, o endereço local e como criar o <code>.env</code>. Aproveite para corrigir “writen” para “written” na descrição em inglês.</p>
+<h3 id="roteiro-de-demonstracao">Roteiro de demonstração</h3>
+<ol>
+  <li>Tentar abrir <code>/produtos</code> sem login.</li>
+  <li>Criar uma conta e fazer login.</li>
+  <li>Cadastrar um produto e mostrar a tabela.</li>
+  <li>Buscar e editar.</li>
+  <li>Registrar uma saída inválida, depois uma válida que deixe o estoque baixo.</li>
+  <li>Excluir com confirmação.</li>
+  <li>Sair.</li>
+  <li>Demonstrar, com o NVDA, a navegação pela tabela.</li>
+</ol>
+<h3 id="perguntas-que-o-professor-pode-fazer">Perguntas que o professor pode fazer</h3>
+<dl>
+  <dt><strong>Por que usar hash em vez de salvar a senha?</strong></dt>
+  <dd>O hash permite conferir a senha sem guardá-la. O bcrypt é lento de propósito e usa um valor aleatório chamado sal.</dd>
+  <dt><strong>O que é uma sessão?</strong></dt>
+  <dd>É o registro no servidor de quem está conectado. O navegador guarda no cookie apenas um identificador assinado.</dd>
+  <dt><strong>O que o Sequelize faz?</strong></dt>
+  <dd>É um ORM: representa tabelas como modelos e gera os comandos SQL.</dd>
+  <dt><strong>Por que validar no servidor?</strong></dt>
+  <dd>Porque qualquer pessoa pode enviar um pedido sem usar o formulário.</dd>
+  <dt><strong>Por que separar em módulos?</strong></dt>
+  <dd>Cada arquivo tem uma responsabilidade, o que facilita entender, testar e corrigir.</dd>
+</dl>
+<p>Antes de apresentar, leia o código e confirme que consegue explicar cada módulo com suas palavras. Verifique também as regras do professor sobre o uso de assistentes de IA.</p>
+
+<h2 id="o-que-falta-antes-de-vender-de-verdade">O que falta antes de vender de verdade</h2>
+<p>Este projeto foi planejado para a atividade, em servidor local. Antes de colocá-lo na internet ou entregá-lo a um cliente, seria necessário, no mínimo:</p>
+<ul>
+  <li>HTTPS, cookie com <code>secure: true</code>, reativação das opções de HTTPS do helmet e configuração de <code>trust proxy</code> se houver um proxy. Também mudar o endereço de escuta, hoje restrito ao próprio computador.</li>
+  <li>Segredo obrigatório, sem a alternativa temporária.</li>
+  <li>Migrações do banco no lugar de <code>sync()</code>, e cópias de segurança com restauração testada.</li>
+  <li>Recuperação e troca de senha.</li>
+  <li>Papéis de usuário, empresas com estoque compartilhado e histórico de movimentações.</li>
+  <li>Paginação para estoques grandes. Hoje a busca carrega todos os produtos da conta.</li>
+  <li>Registro de erros, testes automáticos, revisão de segurança e adequação à LGPD.</li>
+  <li>Revisão da licença. O repositório usa GPL-3.0-or-later: ela permite vender, mas quem recebe o programa também tem o direito de obter o código, modificar e redistribuir.</li>
+</ul>
+
+<h2 id="documentacao-oficial">Documentação oficial</h2>
+<ul>
+  <li><a href="https://expressjs.com/">Express: expressjs.com</a></li>
+  <li><a href="https://ejs.co/">EJS: ejs.co</a></li>
+  <li><a href="https://sequelize.org/docs/v6/">Sequelize 6: sequelize.org/docs/v6</a></li>
+  <li><a href="https://www.w3.org/WAI/tutorials/forms/">W3C, tutorial de formulários acessíveis</a></li>
+  <li><a href="https://www.w3.org/WAI/tutorials/tables/">W3C, tutorial de tabelas acessíveis</a></li>
+  <li><a href="https://www.nvaccess.org/files/nvda/documentation/userGuide.html">Guia do usuário do NVDA</a></li>
+</ul>
+</main>
+</body>
+</html>
