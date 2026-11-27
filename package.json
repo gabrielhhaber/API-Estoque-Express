@@ -15,5 +15,10 @@
   "bugs": {
     "url": "https://github.com/gabrielhhaber/API-Estoque-Express/issues"
   },
-  "homepage": "https://github.com/gabrielhhaber/API-Estoque-Express#readme"
+  "homepage": "https://github.com/gabrielhhaber/API-Estoque-Express#readme",
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "sequelize": "^6.37.8"
+  }
 }
