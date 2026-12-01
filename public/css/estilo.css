@@ -143,6 +143,26 @@ button.perigo {
     border-color: var(--erro);
 }
 
+/* Botão "Mostrar senha": criado pelo JavaScript, com aparência discreta. */
+.botao-secundario {
+    display: block;
+    margin-top: 0.5rem;
+    color: var(--destaque);
+    background: transparent;
+}
+
+/* Texto escondido da tela, mas lido pelo leitor de tela. Aqui, ele guarda o
+   aviso "Senha visível" ou "Senha oculta". Nunca use display: none para isso,
+   porque o NVDA também deixa de ler. */
+.so-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 .mensagem,
 .resumo-erros {
     margin: 1rem 0;
