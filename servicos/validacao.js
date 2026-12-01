@@ -63,6 +63,59 @@ function validarCadastro(corpo = {}) {
     return { valores, dados: { ...valores, senha }, erros };
 }
 
+// Aceita o CNPJ com ou sem pontuação. Devolve 14 caracteres ou null.
+// São 12 letras ou números seguidos de 2 números. Só o formato é conferido,
+// e não os dígitos verificadores, para permitir empresas fictícias.
+function lerCnpj(valor) {
+    const formato =
+        /^[A-Z0-9]{2}\.?[A-Z0-9]{3}\.?[A-Z0-9]{3}\/?[A-Z0-9]{4}-?\d{2}$/;
+    if (!formato.test(valor)) return null;
+    return valor.replace(/[./-]/g, '');
+}
+
+// Aceita somente endereços http e https. Isso impede, por exemplo, um link
+// "javascript:", que executaria código ao ser aberto. Devolve o endereço ou null.
+function lerSite(valor) {
+    if (!valor || /\s/.test(valor)) return null;
+    // Sem "://", consideramos que a pessoa digitou algo como www.exemplo.com.
+    const completo = valor.includes('://') ? valor : `https://${valor}`;
+    // URL.parse devolve null quando o endereço é inválido.
+    const url = URL.parse(completo);
+    if (!url) return null;
+
+    const valido =
+        (url.protocol === 'http:' || url.protocol === 'https:') &&
+        url.hostname.includes('.') &&
+        !url.username &&
+        !url.password &&
+        url.href.length <= 200;
+    return valido ? url.href : null;
+}
+
+function validarEmpresa(corpo = {}) {
+    const valores = {
+        nome: texto(corpo.nome),
+        cnpj: texto(corpo.cnpj).toUpperCase(),
+        site: texto(corpo.site),
+    };
+    const erros = [];
+    const erro = (campo, mensagem) => erros.push({ campo, mensagem });
+
+    if (!valores.nome || valores.nome.length > 100) {
+        erro('nome', 'Informe o nome da empresa, com até 100 caracteres.');
+    }
+    const cnpj = lerCnpj(valores.cnpj);
+    if (cnpj === null) {
+        erro('cnpj', 'Informe o CNPJ no formato 12.345.678/0001-90.');
+    }
+    const site = lerSite(valores.site);
+    if (site === null) {
+        erro('site', 'Informe um site válido, como https://www.exemplo.com.br.');
+    }
+
+    return { valores, dados: { nome: valores.nome, cnpj, site }, erros };
+}
+
 function validarProduto(corpo = {}) {
     const valores = {
         codigo: texto(corpo.codigo).toUpperCase(),
@@ -71,6 +124,7 @@ function validarProduto(corpo = {}) {
         quantidade: texto(corpo.quantidade),
         quantidadeMinima: texto(corpo.quantidadeMinima),
         preco: texto(corpo.preco),
+        empresaId: texto(corpo.empresaId),
     };
     const erros = [];
     const erro = (campo, mensagem) => erros.push({ campo, mensagem });
@@ -104,6 +158,16 @@ function validarProduto(corpo = {}) {
         erro('preco', 'Informe o preço em reais, como 12,50.');
     }
 
+    // A empresa é opcional: um valor vazio vira null. A rota ainda confere
+    // no banco se a empresa escolhida pertence ao usuário.
+    let empresaId = null;
+    if (valores.empresaId !== '') {
+        empresaId = lerInteiro(valores.empresaId);
+        if (empresaId === null) {
+            erro('empresaId', 'Escolha uma empresa da lista.');
+        }
+    }
+
     const dados = {
         codigo: valores.codigo,
         nome: valores.nome,
@@ -111,6 +175,7 @@ function validarProduto(corpo = {}) {
         quantidade,
         quantidadeMinima,
         precoCentavos,
+        empresaId,
     };
     return { valores, dados, erros };
 }
@@ -142,6 +207,7 @@ module.exports = {
     lerPreco,
     senhaGrandeDemais,
     validarCadastro,
+    validarEmpresa,
     validarProduto,
     validarMovimentacao,
 };

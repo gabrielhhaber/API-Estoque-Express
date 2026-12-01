@@ -3,7 +3,7 @@
         <%= titulo %>
     </h1>
     <%- include('../parciais/resumo-erros') %>
-        <p>Todos os campos são obrigatórios.</p>
+        <p>Todos os campos são obrigatórios, exceto Empresa.</p>
         <form action="<%= acao %>" method="post" novalidate>
             <input type="hidden" name="_csrf" value="<%= tokenCsrf %>">
             <%- include('../parciais/campo', { nome: 'codigo' , rotulo: 'Código' , valor: valores.codigo,
@@ -27,6 +27,7 @@
                                             <%- include('../parciais/campo', { nome: 'preco' ,
                                                 rotulo: 'Preço unitário em reais' , valor: valores.preco,
                                                 dica: 'Exemplo: 12,50' , teclado: 'decimal' }) %>
+                                                <%- include('../parciais/campo-empresa') %>
                                                 <button type="submit">Salvar produto</button>
                                                 <a href="/produtos">Cancelar</a>
         </form>

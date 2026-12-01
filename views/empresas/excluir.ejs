@@ -1,0 +1,14 @@
+<%- include('../parciais/inicio') %>
+<h1><%= titulo %></h1>
+<p>Confirma a exclusão da empresa <strong><%= empresa.nome %></strong>, CNPJ <%= formatarCnpj(empresa.cnpj) %>? Esta ação não pode ser desfeita.</p>
+<% if (totalProdutos === 0) { %>
+    <p>Nenhum produto está vinculado a esta empresa.</p>
+<% } else { %>
+    <p>Produtos vinculados: <%= totalProdutos %>, incluindo os arquivados. Eles não serão excluídos e passarão a mostrar "Empresa desconhecida".</p>
+<% } %>
+<form action="/empresas/<%= empresa.id %>/excluir" method="post">
+    <input type="hidden" name="_csrf" value="<%= tokenCsrf %>">
+    <button type="submit" class="perigo">Sim, excluir empresa</button>
+    <a href="/empresas">Cancelar</a>
+</form>
+<%- include('../parciais/fim') %>

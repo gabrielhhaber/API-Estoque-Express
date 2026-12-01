@@ -27,6 +27,8 @@ const Produto = sequelize.define(
             defaultValue: false,
         },
         usuarioId: { type: DataTypes.INTEGER, allowNull: false },
+        // null significa que o produto não está vinculado a uma empresa.
+        empresaId: { type: DataTypes.INTEGER, allowNull: true },
     },
     {
         tableName: 'produtos',

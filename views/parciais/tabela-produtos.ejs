@@ -8,6 +8,7 @@
                 <th scope="col">Produto</th>
                 <th scope="col">Código</th>
                 <th scope="col">Categoria</th>
+                <th scope="col">Empresa</th>
                 <th scope="col">Quantidade</th>
                 <th scope="col">Estoque mínimo</th>
                 <th scope="col">Situação</th>
@@ -22,6 +23,7 @@
                     <th scope="row"><%= produto.nome %></th>
                     <td><%= produto.codigo %></td>
                     <td><%= produto.categoria %></td>
+                    <td><%= nomeDaEmpresa(produto) %></td>
                     <td><%= produto.quantidade %></td>
                     <td><%= produto.quantidadeMinima %></td>
                     <td class="<%= situacao === 'Normal' ? '' : 'alerta' %>"><%= situacao %></td>

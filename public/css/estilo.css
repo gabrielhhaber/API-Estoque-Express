@@ -103,19 +103,22 @@ a {
     font-weight: 600;
 }
 
-.campo input {
+.campo input,
+.campo select {
     width: 100%;
     max-width: 28rem;
 }
 
-input:not([type="radio"]) {
+input:not([type="radio"]),
+select {
     padding: 0.5rem;
     font: inherit;
     border: 1px solid var(--borda);
     border-radius: 4px;
 }
 
-input[aria-invalid="true"] {
+input[aria-invalid="true"],
+select[aria-invalid="true"] {
     border: 2px solid var(--erro);
 }
 

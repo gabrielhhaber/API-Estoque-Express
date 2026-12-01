@@ -1,0 +1,38 @@
+<%- include('../parciais/inicio') %>
+<h1><%= titulo %></h1>
+<p><a href="/empresas/nova">Cadastrar nova empresa</a></p>
+
+<% if (empresas.length === 0) { %>
+    <p>Nenhuma empresa cadastrada.</p>
+<% } else { %>
+    <p><%= empresas.length === 1 ? '1 empresa na tabela.' : `${empresas.length} empresas na tabela.` %></p>
+    <div class="area-tabela" role="region" aria-labelledby="legenda-empresas" tabindex="0">
+        <table>
+            <caption id="legenda-empresas">Empresas cadastradas, em ordem alfabética</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Empresa</th>
+                    <th scope="col">CNPJ</th>
+                    <th scope="col">Site oficial</th>
+                    <th scope="col">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% for (const empresa of empresas) { %>
+                    <tr>
+                        <th scope="row"><%= empresa.nome %></th>
+                        <td><%= formatarCnpj(empresa.cnpj) %></td>
+                        <td><a href="<%= empresa.site %>" rel="noopener noreferrer"><%= empresa.site %></a></td>
+                        <td>
+                            <ul class="acoes">
+                                <li><a href="/empresas/<%= empresa.id %>/editar">Editar <span class="so-leitor"><%= empresa.nome %></span></a></li>
+                                <li><a href="/empresas/<%= empresa.id %>/excluir">Excluir <span class="so-leitor"><%= empresa.nome %></span></a></li>
+                            </ul>
+                        </td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+<% } %>
+<%- include('../parciais/fim') %>

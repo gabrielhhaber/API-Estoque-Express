@@ -22,6 +22,7 @@
                     <li><a href="/produtos/novo" <%- caminho==='/produtos/novo' ? 'aria-current="page"' : ''
                             %>>Cadastrar produto</a></li>
                     <li><a href="/produtos/arquivados" <%- caminho === '/produtos/arquivados' ? 'aria-current="page"' : '' %>>Produtos arquivados</a></li>
+                    <li><a href="/empresas" <%- caminho === '/empresas' ? 'aria-current="page"' : '' %>>Empresas</a></li>
                     <li>
                         <form action="/sair" method="post">
                             <input type="hidden" name="_csrf" value="<%= tokenCsrf %>">

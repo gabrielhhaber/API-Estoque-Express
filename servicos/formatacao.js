@@ -26,7 +26,19 @@ function situacaoDoEstoque(produto) {
     return 'Normal';
 }
 
+// "12345678000190" vira "12.345.678/0001-90".
+function formatarCnpj(cnpj) {
+    return cnpj.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/, '$1.$2.$3/$4-$5');
+}
+
+// Produtos sem vínculo mostram "Empresa desconhecida".
+function nomeDaEmpresa(produto) {
+    return produto.empresa ? produto.empresa.nome : 'Empresa desconhecida';
+}
+
 module.exports = {
+    formatarCnpj,
+    nomeDaEmpresa,
     formatarPreco,
     precoParaCampo,
     simplificar,

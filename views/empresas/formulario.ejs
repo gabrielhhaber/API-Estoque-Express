@@ -1,0 +1,18 @@
+<%- include('../parciais/inicio') %>
+<h1><%= titulo %></h1>
+<%- include('../parciais/resumo-erros') %>
+<p>Todos os campos são obrigatórios. Use dados de empresas fictícias.</p>
+<form action="<%= acao %>" method="post" novalidate>
+    <input type="hidden" name="_csrf" value="<%= tokenCsrf %>">
+    <%- include('../parciais/campo', {
+        nome: 'nome', rotulo: 'Nome da empresa', valor: valores.nome, maximo: 100 }) %>
+    <%- include('../parciais/campo', {
+        nome: 'cnpj', rotulo: 'CNPJ', valor: valores.cnpj, maximo: 18,
+        dica: 'Com ou sem pontuação. Exemplo: 12.345.678/0001-90.' }) %>
+    <%- include('../parciais/campo', {
+        nome: 'site', rotulo: 'Site oficial', tipo: 'url', valor: valores.site, maximo: 200,
+        dica: 'Exemplo: https://www.exemplo.com.br' }) %>
+    <button type="submit">Salvar empresa</button>
+    <a href="/empresas">Cancelar</a>
+</form>
+<%- include('../parciais/fim') %>

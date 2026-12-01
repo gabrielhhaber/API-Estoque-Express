@@ -1,0 +1,19 @@
+<%# Caixa de seleção da empresa no formulário de produto. É opcional.
+    Usa "empresas", "valores" e "erros". %>
+<% const erroEmpresa = erros.find((e) => e.campo === 'empresaId'); %>
+<div class="campo">
+    <label for="empresaId">Empresa (opcional)</label>
+    <p class="dica" id="empresaId-dica">Para usar uma empresa nova, cadastre-a antes na página Empresas.</p>
+    <% if (erroEmpresa) { %>
+        <p class="erro" id="empresaId-erro">Erro: <%= erroEmpresa.mensagem %></p>
+    <% } %>
+    <select id="empresaId" name="empresaId"
+        aria-describedby="empresaId-dica <%= erroEmpresa ? 'empresaId-erro' : '' %>"
+        <% if (erroEmpresa) { %> aria-invalid="true" <% } %>>
+        <%# O valor vazio significa "sem empresa" e é salvo como null. %>
+        <option value="">Nenhuma empresa</option>
+        <% for (const empresa of empresas) { %>
+            <option value="<%= empresa.id %>" <%= valores.empresaId === String(empresa.id) ? 'selected' : '' %>><%= empresa.nome %>, CNPJ <%= formatarCnpj(empresa.cnpj) %></option>
+        <% } %>
+    </select>
+</div>

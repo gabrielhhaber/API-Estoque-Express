@@ -11,6 +11,7 @@ const { criarToken, conferirToken } = require('./middlewares/csrf');
 const mensagens = require('./middlewares/mensagens');
 const criarRotasDeAutenticacao = require('./rotas/autenticacao');
 const rotasDeProdutos = require('./rotas/produtos');
+const rotasDeEmpresas = require('./rotas/empresas');
 const formatacao = require('./servicos/formatacao');
 
 // As sessões ficam no SQLite: o login resiste a um reinício do servidor.
@@ -28,6 +29,8 @@ function criarApp() {
     // Funções que todos os templates podem usar.
     app.locals.formatarPreco = formatacao.formatarPreco;
     app.locals.situacaoDoEstoque = formatacao.situacaoDoEstoque;
+    app.locals.formatarCnpj = formatacao.formatarCnpj;
+    app.locals.nomeDaEmpresa = formatacao.nomeDaEmpresa;
 
     // A ordem dos app.use abaixo é importante.
 
@@ -79,6 +82,7 @@ function criarApp() {
     });
     app.use(criarRotasDeAutenticacao());
     app.use('/produtos', rotasDeProdutos);
+    app.use('/empresas', rotasDeEmpresas);
 
     // 8. Nenhuma rota respondeu: página não encontrada.
     app.use((req, res) => {

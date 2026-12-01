@@ -1,6 +1,6 @@
 const express = require('express');
 const { Op, UniqueConstraintError } = require('sequelize');
-const { sequelize, Produto } = require('../modelos/associacoes');
+const { sequelize, Produto, Empresa } = require('../modelos/associacoes');
 const { exigirLogin } = require('../middlewares/autenticacao');
 const { precoParaCampo, simplificar } = require('../servicos/formatacao');
 const {
@@ -16,11 +16,18 @@ rotas.use(exigirLogin);
 
 // Funções de apoio
 
-function mostrarFormulario(res, { produto = null, valores = {}, erros = [] }) {
+async function mostrarFormulario(res, { produto = null, valores = {}, erros = [] }) {
+    // As empresas do usuário preenchem a caixa de seleção.
+    const empresas = await Empresa.findAll({
+        where: { usuarioId: res.locals.usuario.id },
+    });
+    empresas.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
     res.status(erros.length ? 422 : 200).render('produtos/formulario', {
         titulo: produto ? 'Editar produto' : 'Cadastrar produto',
         acao: produto ? `/produtos/${produto.id}/editar` : '/produtos',
         produto,
+        empresas,
         valores,
         erros,
     });
@@ -52,7 +59,21 @@ function listaDoProduto(produto) {
 
 // Busca os produtos do usuário, ativos ou arquivados, pelo valor de "arquivado".
 function buscarProdutos(usuarioId, arquivado) {
-    return Produto.findAll({ where: { usuarioId, arquivado } });
+    return Produto.findAll({
+        where: { usuarioId, arquivado },
+        // Traz junto a empresa de cada produto, em produto.empresa.
+        include: { model: Empresa, as: 'empresa' },
+    });
+}
+
+// Acrescenta um erro se a empresa escolhida não existir ou for de outra conta.
+async function conferirEmpresa(empresaId, usuarioId, erros) {
+    if (empresaId === null) return;
+
+    const total = await Empresa.count({ where: { id: empresaId, usuarioId } });
+    if (total === 0) {
+        erros.push({ campo: 'empresaId', mensagem: 'Escolha uma empresa da lista.' });
+    }
 }
 
 function ordenarPorNome(produtos) {
@@ -115,7 +136,9 @@ rotas.get('/', async (req, res) => {
     const termo = simplificar(busca);
     const produtos = ordenarPorNome(
         todos.filter((p) =>
-            simplificar(`${p.codigo} ${p.nome} ${p.categoria}`).includes(termo)
+            simplificar(
+                `${p.codigo} ${p.nome} ${p.categoria} ${p.empresa?.nome ?? ''}`
+            ).includes(termo)
         )
     );
 
@@ -139,14 +162,15 @@ rotas.get('/arquivados', async (req, res) => {
 
 // Cadastro
 
-rotas.get('/novo', (req, res) => {
-    mostrarFormulario(res, {
+rotas.get('/novo', async (req, res) => {
+    await mostrarFormulario(res, {
         valores: { quantidade: '0', quantidadeMinima: '0' },
     });
 });
 
 rotas.post('/', async (req, res) => {
     const { valores, dados, erros } = validarProduto(req.body);
+    await conferirEmpresa(dados.empresaId, res.locals.usuario.id, erros);
     if (erros.length) return mostrarFormulario(res, { valores, erros });
 
     try {
@@ -162,9 +186,9 @@ rotas.post('/', async (req, res) => {
 
 // Edição
 
-rotas.get('/:id/editar', exigirAtivo, (req, res) => {
+rotas.get('/:id/editar', exigirAtivo, async (req, res) => {
     const p = req.produto;
-    mostrarFormulario(res, {
+    await mostrarFormulario(res, {
         produto: p,
         valores: {
             codigo: p.codigo,
@@ -172,6 +196,7 @@ rotas.get('/:id/editar', exigirAtivo, (req, res) => {
             categoria: p.categoria,
             quantidadeMinima: String(p.quantidadeMinima),
             preco: precoParaCampo(p.precoCentavos),
+            empresaId: String(p.empresaId ?? ''),
         },
     });
 });
@@ -182,6 +207,7 @@ rotas.post('/:id/editar', exigirAtivo, async (req, res) => {
         ...req.body,
         quantidade: String(req.produto.quantidade),
     });
+    await conferirEmpresa(dados.empresaId, res.locals.usuario.id, erros);
     if (erros.length) {
         return mostrarFormulario(res, { produto: req.produto, valores, erros });
     }

@@ -21,6 +21,16 @@ async function migrarBanco(sequelize) {
         allowNull: false,
         defaultValue: false,
     });
+
+    // Chave estrangeira para a empresa. Produtos antigos ficam com null.
+    // A tabela "empresas" já foi criada pelo sync(), que roda antes.
+    await adicionarColunaSeFaltar(consultas, 'produtos', 'empresaId', {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        references: { model: 'empresas', key: 'id' },
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL',
+    });
 }
 
 module.exports = migrarBanco;
