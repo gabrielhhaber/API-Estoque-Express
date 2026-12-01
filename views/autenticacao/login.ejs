@@ -1,0 +1,17 @@
+<%- include('../parciais/inicio') %>
+    <h1>
+        <%= titulo %>
+    </h1>
+    <%- include('../parciais/resumo-erros') %>
+        <p>Todos os campos são obrigatórios.</p>
+        <form action="/login" method="post" novalidate>
+            <input type="hidden" name="_csrf" value="<%= tokenCsrf %>">
+            <%- include('../parciais/campo', { nome: 'email' , rotulo: 'E-mail' , tipo: 'email' , valor: valores.email,
+                preenchimento: 'username' , maximo: 254 }) %>
+                <%- include('../parciais/campo', { nome: 'senha' , rotulo: 'Senha' , tipo: 'password' ,
+                    preenchimento: 'current-password' }) %>
+                    <button type="submit">Entrar</button>
+        </form>
+        <p>Ainda não tem conta? <a href="/cadastro">Criar conta</a></p>
+        <%- include('../parciais/fim') %>
+        

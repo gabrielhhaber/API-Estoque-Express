@@ -1,0 +1,34 @@
+<%- include('../parciais/inicio') %>
+    <h1>
+        <%= titulo %>
+    </h1>
+    <%- include('../parciais/resumo-erros') %>
+        <p>Todos os campos são obrigatórios.</p>
+        <form action="<%= acao %>" method="post" novalidate>
+            <input type="hidden" name="_csrf" value="<%= tokenCsrf %>">
+            <%- include('../parciais/campo', { nome: 'codigo' , rotulo: 'Código' , valor: valores.codigo,
+                dica: 'Exemplo: PAR-001. Não pode repetir.' , maximo: 30 }) %>
+                <%- include('../parciais/campo', { nome: 'nome' , rotulo: 'Nome do produto' , valor: valores.nome,
+                    maximo: 100 }) %>
+                    <%- include('../parciais/campo', { nome: 'categoria' , rotulo: 'Categoria' , valor:
+                        valores.categoria, maximo: 50 }) %>
+                        <% if (!produto) { %>
+                            <%- include('../parciais/campo', { nome: 'quantidade' , rotulo: 'Quantidade inicial' ,
+                                valor: valores.quantidade, teclado: 'numeric' }) %>
+                                <% } else { %>
+                                    <p>Quantidade atual: <%= produto.quantidade %>. Para alterá-la, use <a
+                                                href="/produtos/<%= produto.id %>/movimentar">Movimentar estoque</a>.
+                                    </p>
+                                    <% } %>
+                                        <%- include('../parciais/campo', { nome: 'quantidadeMinima' ,
+                                            rotulo: 'Estoque mínimo' , valor: valores.quantidadeMinima,
+                                            teclado: 'numeric' ,
+                                            dica: 'O sistema avisa quando o estoque chegar a este número.' }) %>
+                                            <%- include('../parciais/campo', { nome: 'preco' ,
+                                                rotulo: 'Preço unitário em reais' , valor: valores.preco,
+                                                dica: 'Exemplo: 12,50' , teclado: 'decimal' }) %>
+                                                <button type="submit">Salvar produto</button>
+                                                <a href="/produtos">Cancelar</a>
+        </form>
+        <%- include('../parciais/fim') %>
+        

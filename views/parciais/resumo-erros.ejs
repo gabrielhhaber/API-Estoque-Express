@@ -1,0 +1,14 @@
+<% if (erros.length) { %>
+<div class="resumo-erros" role="group" aria-labelledby="titulo-erros" tabindex="-1" autofocus>
+    <h2 id="titulo-erros">
+        <%= erros.length===1 ? 'Há 1 erro no formulário' : `Há ${erros.length} erros no formulário` %>
+    </h2>
+    <ul>
+        <% for (const erro of erros) { %>
+            <li><a href="#<%= erro.campo %>">
+                    <%= erro.mensagem %>
+                </a></li>
+            <% } %>
+    </ul>
+</div>
+<% } %>

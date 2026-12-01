@@ -1,0 +1,34 @@
+<%- include('../parciais/inicio') %>
+    <h1>
+        <%= titulo %>
+    </h1>
+    <%- include('../parciais/resumo-erros') %>
+        <p>Quantidade atual: <%= produto.quantidade %>
+        </p>
+        <% const erroTipo=erros.find((e)=> e.campo === 'tipo'); %>
+            <form action="/produtos/<%= produto.id %>/movimentar" method="post" novalidate>
+                <input type="hidden" name="_csrf" value="<%= tokenCsrf %>">
+                <fieldset id="tipo" tabindex="-1" <%- erroTipo ? 'aria-describedby="tipo-erro"' : '' %>>
+                    <legend>Tipo de movimentação</legend>
+                    <% if (erroTipo) { %>
+                        <p class="erro" id="tipo-erro">Erro: <%= erroTipo.mensagem %>
+                        </p>
+                        <% } %>
+                            <div>
+                                <input type="radio" id="tipo-entrada" name="tipo" value="entrada"
+                                    <%=valores.tipo==='entrada' ? 'checked' : '' %>>
+                                <label for="tipo-entrada">Entrada (aumenta o estoque)</label>
+                            </div>
+                            <div>
+                                <input type="radio" id="tipo-saida" name="tipo" value="saida" <%=valores.tipo==='saida'
+                                    ? 'checked' : '' %>>
+                                <label for="tipo-saida">Saída (diminui o estoque)</label>
+                            </div>
+                </fieldset>
+                <%- include('../parciais/campo', { nome: 'quantidade' , rotulo: 'Quantidade movimentada' , valor:
+                    valores.quantidade, teclado: 'numeric' }) %>
+                    <button type="submit">Registrar movimentação</button>
+                    <a href="/produtos">Cancelar</a>
+            </form>
+            <%- include('../parciais/fim') %>
+            

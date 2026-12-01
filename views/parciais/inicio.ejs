@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+        <%= locals.erros && locals.erros.length ? 'Erro: ' : '' %>
+            <%= titulo %> - Controle de Estoque
+    </title>
+    <link rel="stylesheet" href="/css/estilo.css">
+</head>
+
+<body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo principal</a>
+    <header>
+        <p class="marca">Controle de Estoque</p>
+        <nav aria-label="Principal">
+            <ul>
+                <% if (usuario) { %>
+                    <li><a href="/produtos" <%- caminho==='/produtos' ? 'aria-current="page"' : '' %>>Produtos</a></li>
+                    <li><a href="/produtos/novo" <%- caminho==='/produtos/novo' ? 'aria-current="page"' : ''
+                            %>>Cadastrar produto</a></li>
+                    <li>
+                        <form action="/sair" method="post">
+                            <input type="hidden" name="_csrf" value="<%= tokenCsrf %>">
+                            <button type="submit">Sair</button>
+                        </form>
+                    </li>
+                    <% } else { %>
+                        <li><a href="/login" <%- caminho==='/login' ? 'aria-current="page"' : '' %>>Entrar</a></li>
+                        <li><a href="/cadastro" <%- caminho==='/cadastro' ? 'aria-current="page"' : '' %>>Criar
+                                conta</a></li>
+                        <% } %>
+            </ul>
+        </nav>
+        <% if (usuario) { %>
+            <p>Conectado como <%= usuario.nome %>
+            </p>
+            <% } %>
+    </header>
+    <main id="conteudo" tabindex="-1">
+        <% if (locals.mensagem) { %>
+            <div class="mensagem <%= mensagem.tipo %>" tabindex="-1" autofocus>
+                <p>
+                    <%= mensagem.texto %>
+                </p>
+            </div>
+            <% } %>
+            

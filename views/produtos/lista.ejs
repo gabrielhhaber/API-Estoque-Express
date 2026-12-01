@@ -1,0 +1,88 @@
+<%- include('../parciais/inicio') %>
+    <h1>
+        <%= titulo %>
+    </h1>
+
+    <form action="/produtos" method="get" role="search" aria-label="Produtos">
+        <div class="campo">
+            <label for="busca">Buscar por código, nome ou categoria</label>
+            <input id="busca" name="busca" type="search" value="<%= busca %>" maxlength="100">
+        </div>
+        <button type="submit">Buscar</button>
+        <% if (busca) { %>
+            <a href="/produtos">Limpar busca</a>
+            <% } %>
+    </form>
+
+    <% if (totalCadastrado===0) { %>
+        <p>Nenhum produto cadastrado. <a href="/produtos/novo">Cadastrar o primeiro produto</a></p>
+        <% } else if (produtos.length===0) { %>
+            <p>Nenhum produto encontrado para <%= busca %>.</p>
+            <% } else { %>
+                <p>
+                    <%= produtos.length===1 ? '1 produto na tabela.' : `${produtos.length} produtos na tabela.` %>
+                </p>
+                <div class="area-tabela" role="region" aria-labelledby="legenda-produtos" tabindex="0">
+                    <table>
+                        <caption id="legenda-produtos">Produtos em estoque, em ordem alfabética</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Produto</th>
+                                <th scope="col">Código</th>
+                                <th scope="col">Categoria</th>
+                                <th scope="col">Quantidade</th>
+                                <th scope="col">Estoque mínimo</th>
+                                <th scope="col">Situação</th>
+                                <th scope="col">Preço unitário</th>
+                                <th scope="col">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% for (const produto of produtos) { %>
+                                <% const situacao=situacaoDoEstoque(produto); %>
+                                    <tr>
+                                        <th scope="row">
+                                            <%= produto.nome %>
+                                        </th>
+                                        <td>
+                                            <%= produto.codigo %>
+                                        </td>
+                                        <td>
+                                            <%= produto.categoria %>
+                                        </td>
+                                        <td>
+                                            <%= produto.quantidade %>
+                                        </td>
+                                        <td>
+                                            <%= produto.quantidadeMinima %>
+                                        </td>
+                                        <td class="<%= situacao === 'Normal' ? '' : 'alerta' %>">
+                                            <%= situacao %>
+                                        </td>
+                                        <td>
+                                            <%= formatarPreco(produto.precoCentavos) %>
+                                        </td>
+                                        <td>
+                                            <ul class="acoes">
+                                                <li><a href="/produtos/<%= produto.id %>/movimentar">Movimentar <span
+                                                            class="so-leitor">
+                                                            <%= produto.nome %>
+                                                        </span></a></li>
+                                                <li><a href="/produtos/<%= produto.id %>/editar">Editar <span
+                                                            class="so-leitor">
+                                                            <%= produto.nome %>
+                                                        </span></a></li>
+                                                <li><a href="/produtos/<%= produto.id %>/excluir">Excluir <span
+                                                            class="so-leitor">
+                                                            <%= produto.nome %>
+                                                        </span></a></li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                    <% } %>
+                        </tbody>
+                    </table>
+                </div>
+                <% } %>
+                    <%- include('../parciais/fim') %>
+                    

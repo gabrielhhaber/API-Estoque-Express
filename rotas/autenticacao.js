@@ -11,6 +11,9 @@ const {
 } = require('../servicos/validacao');
 
 const CUSTO_BCRYPT = 12;
+// Usado quando o e-mail não existe, para a resposta demorar o mesmo tempo.
+const HASH_FALSO = bcrypt.hashSync('senha-que-ninguem-usa', CUSTO_BCRYPT);
+
 function mostrarCadastro(res, valores = {}, erros = []) {
     res.status(erros.length ? 422 : 200).render('autenticacao/cadastro', {
         titulo: 'Criar conta',

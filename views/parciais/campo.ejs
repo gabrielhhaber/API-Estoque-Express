@@ -1,0 +1,29 @@
+<%
+// Um campo completo: rótulo, dica, erro e input, todos ligados entre si.
+const erroDoCampo=erros.find((e)=> e.campo
+    === nome);
+    const descricoes = [];
+    if (locals.dica) descricoes.push(`${nome}-dica`);
+    if (erroDoCampo) descricoes.push(`${nome}-erro`);
+    %>
+    <div class="campo">
+        <label for="<%= nome %>">
+            <%= rotulo %>
+        </label>
+        <% if (locals.dica) { %>
+            <p class="dica" id="<%= nome %>-dica">
+                <%= locals.dica %>
+            </p>
+            <% } %>
+                <% if (erroDoCampo) { %>
+                    <p class="erro" id="<%= nome %>-erro">Erro: <%= erroDoCampo.mensagem %>
+                    </p>
+                    <% } %>
+                        <input id="<%= nome %>" name="<%= nome %>" type="<%= locals.tipo || 'text' %>"
+                            value="<%= locals.valor || '' %>" autocomplete="<%= locals.preenchimento || 'off' %>" <% if
+                            (locals.teclado) { %> inputmode="<%= locals.teclado %>" <% } %>
+                                <% if (locals.maximo) { %> maxlength="<%= locals.maximo %>" <% } %>
+                                            <% if (descricoes.length) { %> aria-describedby="<%= descricoes.join(' ') %>" <% } %>
+    <% if (erroDoCampo) { %> aria-invalid="true" <% } %>
+    required>
+</div>

@@ -1,0 +1,209 @@
+/* Somente fontes do sistema, sem imagens. */
+:root {
+    --texto: #1a1a1a;
+    --fundo: #ffffff;
+    --suave: #f2f4f7;
+    --destaque: #0b4f8a;
+    --erro: #a4161a;
+    --sucesso: #1b5e20;
+    --borda: #5f6b7a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, "Segoe UI", Arial, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--texto);
+    background: var(--fundo);
+}
+
+header,
+main,
+footer {
+    padding: 1rem clamp(1rem, 4vw, 3rem);
+}
+
+header {
+    background: var(--suave);
+    border-bottom: 3px solid var(--destaque);
+}
+
+footer {
+    border-top: 1px solid var(--borda);
+}
+
+.marca {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+nav form {
+    margin: 0;
+}
+
+[aria-current="page"] {
+    font-weight: 700;
+}
+
+a {
+    color: var(--destaque);
+}
+
+/* O foco precisa ser sempre bem visível. */
+:focus-visible,
+[autofocus]:focus {
+    outline: 3px solid #b45309;
+    outline-offset: 2px;
+}
+
+/* O link "pular" só aparece quando recebe o foco. */
+.pular {
+    position: absolute;
+    left: -999rem;
+}
+
+.pular:focus {
+    position: static;
+    display: inline-block;
+    padding: 0.5rem 1rem;
+}
+
+/* Texto escondido da tela, mas lido pelo leitor de tela.
+   Nunca use display: none para isso, porque o NVDA também deixa de ler. */
+.so-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.campo {
+    margin-bottom: 1.25rem;
+}
+
+.campo label {
+    display: block;
+    font-weight: 600;
+}
+
+.campo input {
+    width: 100%;
+    max-width: 28rem;
+}
+
+input:not([type="radio"]) {
+    padding: 0.5rem;
+    font: inherit;
+    border: 1px solid var(--borda);
+    border-radius: 4px;
+}
+
+input[aria-invalid="true"] {
+    border: 2px solid var(--erro);
+}
+
+.dica {
+    margin: 0;
+    color: #3d4752;
+}
+
+.erro {
+    margin: 0;
+    color: var(--erro);
+    font-weight: 700;
+}
+
+fieldset {
+    margin: 0 0 1.25rem;
+    border: 1px solid var(--borda);
+}
+
+button {
+    padding: 0.5rem 1.25rem;
+    font: inherit;
+    font-weight: 600;
+    color: #ffffff;
+    background: var(--destaque);
+    border: 2px solid var(--destaque);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button.perigo {
+    background: var(--erro);
+    border-color: var(--erro);
+}
+
+.mensagem,
+.resumo-erros {
+    margin: 1rem 0;
+    padding: 0.5rem 1rem;
+    border-left: 6px solid var(--destaque);
+    background: var(--suave);
+}
+
+.mensagem.sucesso {
+    border-color: var(--sucesso);
+}
+
+.resumo-erros {
+    border-color: var(--erro);
+}
+
+.resumo-erros h2 {
+    font-size: 1.15rem;
+}
+
+.area-tabela {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+caption {
+    text-align: left;
+    font-weight: 700;
+    padding: 0.5rem 0;
+}
+
+th,
+td {
+    padding: 0.5rem;
+    border: 1px solid var(--borda);
+    text-align: left;
+}
+
+thead th {
+    background: var(--suave);
+}
+
+.alerta {
+    color: var(--erro);
+    font-weight: 700;
+}
+
+.acoes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
