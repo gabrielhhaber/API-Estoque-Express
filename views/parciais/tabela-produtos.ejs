@@ -29,16 +29,17 @@
                     <td class="<%= situacao === 'Normal' ? '' : 'alerta' %>"><%= situacao %></td>
                     <td><%= formatarPreco(produto.precoCentavos) %></td>
                     <td>
-                        <%# O nome escondido deixa cada link único, como "Editar Caneta". %>
+                        <%# aria-label é o texto que o leitor de tela fala. Com o nome do produto,
+                            cada link fica único, como "Editar Caneta". %>
                         <ul class="acoes">
                             <% if (produto.arquivado) { %>
-                                <li><a href="/produtos/<%= produto.id %>/desarquivar">Desarquivar <span class="so-leitor"><%= produto.nome %></span></a></li>
+                                <li><a href="/produtos/<%= produto.id %>/desarquivar" aria-label="Desarquivar <%= produto.nome %>">Desarquivar</a></li>
                             <% } else { %>
-                                <li><a href="/produtos/<%= produto.id %>/movimentar">Movimentar <span class="so-leitor"><%= produto.nome %></span></a></li>
-                                <li><a href="/produtos/<%= produto.id %>/editar">Editar <span class="so-leitor"><%= produto.nome %></span></a></li>
-                                <li><a href="/produtos/<%= produto.id %>/arquivar">Arquivar <span class="so-leitor"><%= produto.nome %></span></a></li>
+                                <li><a href="/produtos/<%= produto.id %>/movimentar" aria-label="Movimentar <%= produto.nome %>">Movimentar</a></li>
+                                <li><a href="/produtos/<%= produto.id %>/editar" aria-label="Editar <%= produto.nome %>">Editar</a></li>
+                                <li><a href="/produtos/<%= produto.id %>/arquivar" aria-label="Arquivar <%= produto.nome %>">Arquivar</a></li>
                             <% } %>
-                            <li><a href="/produtos/<%= produto.id %>/excluir">Excluir <span class="so-leitor"><%= produto.nome %></span></a></li>
+                            <li><a href="/produtos/<%= produto.id %>/excluir" aria-label="Excluir <%= produto.nome %>">Excluir</a></li>
                         </ul>
                     </td>
                 </tr>

@@ -83,17 +83,6 @@ a {
     padding: 0.5rem 1rem;
 }
 
-/* Texto escondido da tela, mas lido pelo leitor de tela.
-   Nunca use display: none para isso, porque o NVDA também deixa de ler. */
-.so-leitor {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}
-
 .campo {
     margin-bottom: 1.25rem;
 }

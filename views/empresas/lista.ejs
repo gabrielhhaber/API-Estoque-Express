@@ -25,8 +25,8 @@
                         <td><a href="<%= empresa.site %>" rel="noopener noreferrer"><%= empresa.site %></a></td>
                         <td>
                             <ul class="acoes">
-                                <li><a href="/empresas/<%= empresa.id %>/editar">Editar <span class="so-leitor"><%= empresa.nome %></span></a></li>
-                                <li><a href="/empresas/<%= empresa.id %>/excluir">Excluir <span class="so-leitor"><%= empresa.nome %></span></a></li>
+                                <li><a href="/empresas/<%= empresa.id %>/editar" aria-label="Editar <%= empresa.nome %>">Editar</a></li>
+                                <li><a href="/empresas/<%= empresa.id %>/excluir" aria-label="Excluir <%= empresa.nome %>">Excluir</a></li>
                             </ul>
                         </td>
                     </tr>
