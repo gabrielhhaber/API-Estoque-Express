@@ -1,0 +1,65 @@
+<%# Formulário de filtros da lista de produtos.
+    Recebe: valores (o que foi digitado), empresas, SITUACOES e erros. %>
+<%
+    const opcoesDeEmpresa = [
+        { valor: '', texto: 'Todas as empresas' },
+        { valor: 'nenhuma', texto: 'Empresa desconhecida (sem vínculo)' },
+        ...empresas.map((e) => ({ valor: String(e.id), texto: e.nome })),
+    ];
+    const opcoesDeSituacao = [
+        { valor: '', texto: 'Todas as situações' },
+        ...SITUACOES.map((s) => ({ valor: s, texto: s })),
+    ];
+%>
+<%# O formulário usa GET: os filtros vão para o endereço da página. Ele não
+    precisa do campo _csrf, porque não altera nenhum dado. %>
+<form action="/produtos" method="get" role="search" aria-labelledby="titulo-filtros" novalidate>
+    <h2 id="titulo-filtros">Filtrar produtos</h2>
+    <p>Todos os campos são opcionais. Com vários filtros, aparecem os produtos que combinam com todos. <a href="#resultados">Pular para os resultados</a></p>
+
+    <fieldset>
+        <legend>Filtrar por texto</legend>
+        <div class="grupo-filtros">
+            <%- include('campo', {
+                nome: 'busca', rotulo: 'Busca geral', tipo: 'search', valor: valores.busca,
+                opcional: true, maximo: 100,
+                dica: 'Procura no código, no nome, na categoria e na empresa.' }) %>
+            <%- include('campo', {
+                nome: 'nome', rotulo: 'Nome do produto', valor: valores.nome,
+                opcional: true, maximo: 100 }) %>
+            <%- include('campo', {
+                nome: 'codigo', rotulo: 'Código', valor: valores.codigo,
+                opcional: true, maximo: 100 }) %>
+            <%- include('campo', {
+                nome: 'categoria', rotulo: 'Categoria', valor: valores.categoria,
+                opcional: true, maximo: 100 }) %>
+            <%- include('campo-selecao', {
+                nome: 'empresa', rotulo: 'Empresa', valor: valores.empresa,
+                opcoes: opcoesDeEmpresa }) %>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Filtrar por número e situação</legend>
+        <div class="grupo-filtros">
+            <%- include('campo', {
+                nome: 'quantidade', rotulo: 'Quantidade em estoque', valor: valores.quantidade,
+                opcional: true, maximo: 20,
+                dica: 'Digite 10 para exatamente 10, ou use sinais: >10, <20, >=5, <=8.' }) %>
+            <%- include('campo', {
+                nome: 'minimo', rotulo: 'Estoque mínimo', valor: valores.minimo,
+                opcional: true, maximo: 20,
+                dica: 'Mesmo formato da quantidade: 10, >10, <20, >=5, <=8.' }) %>
+            <%- include('campo', {
+                nome: 'preco', rotulo: 'Preço unitário em reais', valor: valores.preco,
+                opcional: true, maximo: 20,
+                dica: 'Digite 12,50 para exatamente esse preço, ou use sinais: >12,50, <=100.' }) %>
+            <%- include('campo-selecao', {
+                nome: 'situacao', rotulo: 'Situação do estoque', valor: valores.situacao,
+                opcoes: opcoesDeSituacao }) %>
+        </div>
+    </fieldset>
+
+    <button type="submit">Aplicar filtros</button>
+    <a href="/produtos">Limpar todos os filtros</a>
+</form>

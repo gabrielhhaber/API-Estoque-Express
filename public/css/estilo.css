@@ -163,6 +163,18 @@ button.perigo {
     font-size: 1.15rem;
 }
 
+/* Filtros: os campos se organizam em colunas conforme a largura da tela.
+   A ordem dos campos continua a mesma do HTML, que é a lida pelo NVDA. */
+.grupo-filtros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0 1.5rem;
+}
+
+fieldset legend {
+    font-weight: 700;
+}
+
 .area-tabela {
     overflow-x: auto;
 }

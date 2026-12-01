@@ -204,6 +204,7 @@ function validarMovimentacao(corpo = {}) {
 module.exports = {
     LIMITE_INTEIRO,
     texto,
+    lerInteiro,
     lerPreco,
     senhaGrandeDemais,
     validarCadastro,

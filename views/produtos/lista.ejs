@@ -1,25 +1,35 @@
 <%- include('../parciais/inicio') %>
-    <h1>
-        <%= titulo %>
-    </h1>
+<h1><%= titulo %></h1>
+<%- include('../parciais/resumo-erros') %>
+<%- include('../parciais/filtros-produtos') %>
 
-    <form action="/produtos" method="get" role="search" aria-label="Produtos">
-        <div class="campo">
-            <label for="busca">Buscar por código, nome, categoria ou empresa</label>
-            <input id="busca" name="busca" type="search" value="<%= busca %>" maxlength="100">
-        </div>
-        <button type="submit">Buscar</button>
-        <% if (busca) { %>
-            <a href="/produtos">Limpar busca</a>
-            <% } %>
-    </form>
-
-    <% if (totalAtivos === 0) { %>
-        <p>Nenhum produto ativo no estoque. <a href="/produtos/novo">Cadastrar produto</a></p>
-    <% } else if (produtos.length === 0) { %>
-        <p>Nenhum produto encontrado para <%= busca %>.</p>
+<%# tabindex="-1" permite que o link "Pular para os resultados" leve o foco até aqui. %>
+<h2 id="resultados" tabindex="-1">Resultados</h2>
+<% if (erros.length > 0) { %>
+    <p>Corrija os filtros para ver os resultados.</p>
+<% } else if (totalAtivos === 0) { %>
+    <p>Nenhum produto ativo no estoque. <a href="/produtos/novo">Cadastrar produto</a></p>
+<% } else { %>
+    <%# Com filtros, o resumo usa role="alert" para o leitor de tela anunciá-lo. %>
+    <% if (produtos.length === 0) { %>
+        <p role="alert">Nenhum produto encontrado com os filtros aplicados.</p>
+    <% } else if (descricoes.length > 0) { %>
+        <p role="alert"><%= produtos.length === 1 ? '1 produto encontrado.' : `${produtos.length} produtos encontrados.` %></p>
     <% } else { %>
         <p><%= produtos.length === 1 ? '1 produto na tabela.' : `${produtos.length} produtos na tabela.` %></p>
+    <% } %>
+
+    <% if (descricoes.length > 0) { %>
+        <p id="filtros-aplicados">Filtros aplicados:</p>
+        <ul aria-labelledby="filtros-aplicados">
+            <% for (const descricao of descricoes) { %>
+                <li><%= descricao %></li>
+            <% } %>
+        </ul>
+    <% } %>
+
+    <% if (produtos.length > 0) { %>
         <%- include('../parciais/tabela-produtos', { legenda: 'Produtos em estoque, em ordem alfabética' }) %>
     <% } %>
-    <%- include('../parciais/fim') %>
+<% } %>
+<%- include('../parciais/fim') %>

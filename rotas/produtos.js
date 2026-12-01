@@ -2,7 +2,8 @@ const express = require('express');
 const { Op, UniqueConstraintError } = require('sequelize');
 const { sequelize, Produto, Empresa } = require('../modelos/associacoes');
 const { exigirLogin } = require('../middlewares/autenticacao');
-const { precoParaCampo, simplificar } = require('../servicos/formatacao');
+const { precoParaCampo } = require('../servicos/formatacao');
+const { SITUACOES, lerFiltros, aplicarFiltros } = require('../servicos/filtros');
 const {
     LIMITE_INTEIRO,
     texto,
@@ -16,12 +17,14 @@ rotas.use(exigirLogin);
 
 // Funções de apoio
 
+// As empresas do usuário, em ordem alfabética, para as caixas de seleção.
+async function buscarEmpresas(usuarioId) {
+    const empresas = await Empresa.findAll({ where: { usuarioId } });
+    return empresas.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
 async function mostrarFormulario(res, { produto = null, valores = {}, erros = [] }) {
-    // As empresas do usuário preenchem a caixa de seleção.
-    const empresas = await Empresa.findAll({
-        where: { usuarioId: res.locals.usuario.id },
-    });
-    empresas.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    const empresas = await buscarEmpresas(res.locals.usuario.id);
 
     res.status(erros.length ? 422 : 200).render('produtos/formulario', {
         titulo: produto ? 'Editar produto' : 'Cadastrar produto',
@@ -129,22 +132,34 @@ rotas.param('id', async (req, res, next, id) => {
     next();
 });
 
+// Lista de produtos, com filtros pelo endereço. Exemplo:
+// /produtos?nome=caneta&quantidade=>10
 rotas.get('/', async (req, res) => {
-    const busca = texto(req.query.busca).slice(0, 100);
     const todos = await buscarProdutos(res.locals.usuario.id, false);
-
-    const termo = simplificar(busca);
-    const produtos = ordenarPorNome(
-        todos.filter((p) =>
-            simplificar(
-                `${p.codigo} ${p.nome} ${p.categoria} ${p.empresa?.nome ?? ''}`
-            ).includes(termo)
-        )
+    const empresas = await buscarEmpresas(res.locals.usuario.id);
+    const { valores, criterios, descricoes, erros } = lerFiltros(
+        req.query,
+        empresas
     );
 
-    res.render('produtos/lista', {
-        titulo: busca ? `Resultados da busca por ${busca}` : 'Produtos',
-        busca,
+    // Se algum filtro estiver errado, não mostramos resultados enganosos.
+    const produtos = erros.length
+        ? []
+        : ordenarPorNome(aplicarFiltros(todos, criterios));
+
+    let titulo = 'Produtos';
+    if (descricoes.length > 0 && erros.length === 0) {
+        const quantos = produtos.length;
+        titulo = `Produtos filtrados: ${quantos} ${quantos === 1 ? 'produto encontrado' : 'produtos encontrados'}`;
+    }
+
+    res.status(erros.length ? 422 : 200).render('produtos/lista', {
+        titulo,
+        valores,
+        descricoes,
+        erros,
+        empresas,
+        SITUACOES,
         produtos,
         totalAtivos: todos.length,
     });

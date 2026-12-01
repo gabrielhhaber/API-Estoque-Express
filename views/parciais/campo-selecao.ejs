@@ -1,0 +1,16 @@
+<%# Caixa de seleção com rótulo, ligada ao erro quando houver.
+    Recebe: nome, rotulo, opcoes (lista de { valor, texto }) e valor.
+    "valor" é a opção escolhida; "erros" é a lista de erros da página. %>
+<% const erroDaSelecao = erros.find((e) => e.campo === nome); %>
+<div class="campo">
+    <label for="<%= nome %>"><%= rotulo %></label>
+    <% if (erroDaSelecao) { %>
+        <p class="erro" id="<%= nome %>-erro">Erro: <%= erroDaSelecao.mensagem %></p>
+    <% } %>
+    <select id="<%= nome %>" name="<%= nome %>"
+        <% if (erroDaSelecao) { %> aria-describedby="<%= nome %>-erro" aria-invalid="true" <% } %>>
+        <% for (const opcao of opcoes) { %>
+            <option value="<%= opcao.valor %>" <%= opcao.valor === valor ? 'selected' : '' %>><%= opcao.texto %></option>
+        <% } %>
+    </select>
+</div>

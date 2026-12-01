@@ -25,5 +25,6 @@ const erroDoCampo=erros.find((e)=> e.campo
                                 <% if (locals.maximo) { %> maxlength="<%= locals.maximo %>" <% } %>
                                             <% if (descricoes.length) { %> aria-describedby="<%= descricoes.join(' ') %>" <% } %>
     <% if (erroDoCampo) { %> aria-invalid="true" <% } %>
-    required>
+    <%# Os campos são obrigatórios, a menos que se passe "opcional: true". %>
+    <% if (!locals.opcional) { %> required <% } %>>
 </div>
