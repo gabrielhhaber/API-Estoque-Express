@@ -1,7 +1,7 @@
 {
-  "name": "api_estoque",
+  "name": "artemis-stock-management",
   "version": "1.0.0",
-  "description": "API de controle de estoque escrita utilizando Node.JS e Express.",
+  "description": "Controle de Estoque Artemis Stock Management, feito com Node.js e Express.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -9,14 +9,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gabrielhhaber/API-Estoque-Express.git"
+    "url": "git+https://github.com/gabrielhhaber/artemis-stock-management.git"
   },
   "author": "Gabriel Haberkamp",
   "license": "GPL-3.0-or-later",
   "bugs": {
-    "url": "https://github.com/gabrielhhaber/API-Estoque-Express/issues"
+    "url": "https://github.com/gabrielhhaber/artemis-stock-management/issues"
   },
-  "homepage": "https://github.com/gabrielhhaber/API-Estoque-Express#readme",
+  "homepage": "https://github.com/gabrielhhaber/artemis-stock-management#readme",
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "connect-session-sequelize": "^8.0.6",
