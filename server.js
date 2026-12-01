@@ -2,6 +2,7 @@
 const config = require('./config');
 const { sequelize } = require('./modelos/associacoes');
 const criarApp = require('./app');
+const migrarBanco = require('./migracoes');
 
 async function iniciar() {
   const { app, armazenamento } = criarApp();
@@ -9,6 +10,8 @@ async function iniciar() {
   await sequelize.authenticate();
   // Cria as tabelas que ainda não existem. Não altera tabelas já criadas.
   await sequelize.sync();
+  // Acrescenta colunas novas às tabelas antigas.
+  await migrarBanco(sequelize);
   await armazenamento.sync();
 
   // 127.0.0.1: somente este computador consegue acessar.

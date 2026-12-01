@@ -4,6 +4,6 @@
 <form action="/produtos/<%= produto.id %>/excluir" method="post">
   <input type="hidden" name="_csrf" value="<%= tokenCsrf %>">
   <button type="submit" class="perigo">Sim, excluir produto</button>
-  <a href="/produtos">Cancelar</a>
+  <a href="<%= voltarPara %>">Cancelar</a>
 </form>
 <%- include('../parciais/fim') %>

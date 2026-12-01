@@ -20,6 +20,12 @@ const Produto = sequelize.define(
         // Dinheiro é guardado em centavos (número inteiro) para evitar
         // erros de arredondamento. R$ 12,50 vira 1250.
         precoCentavos: inteiroNaoNegativo(),
+        // Um produto arquivado sai da lista principal, mas não é apagado.
+        arquivado: {
+            type: DataTypes.BOOLEAN,
+            allowNull: false,
+            defaultValue: false,
+        },
         usuarioId: { type: DataTypes.INTEGER, allowNull: false },
     },
     {

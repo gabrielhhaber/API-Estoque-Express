@@ -1,0 +1,12 @@
+<%- include('../parciais/inicio') %>
+<h1><%= titulo %></h1>
+<p>Produtos arquivados continuam salvos, mas não aparecem na lista principal.</p>
+
+<% if (produtos.length === 0) { %>
+    <p>Nenhum produto arquivado.</p>
+<% } else { %>
+    <p><%= produtos.length === 1 ? '1 produto arquivado.' : `${produtos.length} produtos arquivados.` %></p>
+    <%- include('../parciais/tabela-produtos', { legenda: 'Produtos arquivados, em ordem alfabética' }) %>
+<% } %>
+<p><a href="/produtos">Voltar para a lista de produtos</a></p>
+<%- include('../parciais/fim') %>

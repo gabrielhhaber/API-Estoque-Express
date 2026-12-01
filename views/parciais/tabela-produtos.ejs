@@ -1,0 +1,46 @@
+<%# Tabela usada na lista de produtos e na lista de arquivados.
+    Recebe "produtos" e "legenda". %>
+<div class="area-tabela" role="region" aria-labelledby="legenda-produtos" tabindex="0">
+    <table>
+        <caption id="legenda-produtos"><%= legenda %></caption>
+        <thead>
+            <tr>
+                <th scope="col">Produto</th>
+                <th scope="col">Código</th>
+                <th scope="col">Categoria</th>
+                <th scope="col">Quantidade</th>
+                <th scope="col">Estoque mínimo</th>
+                <th scope="col">Situação</th>
+                <th scope="col">Preço unitário</th>
+                <th scope="col">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% for (const produto of produtos) { %>
+                <% const situacao = situacaoDoEstoque(produto); %>
+                <tr>
+                    <th scope="row"><%= produto.nome %></th>
+                    <td><%= produto.codigo %></td>
+                    <td><%= produto.categoria %></td>
+                    <td><%= produto.quantidade %></td>
+                    <td><%= produto.quantidadeMinima %></td>
+                    <td class="<%= situacao === 'Normal' ? '' : 'alerta' %>"><%= situacao %></td>
+                    <td><%= formatarPreco(produto.precoCentavos) %></td>
+                    <td>
+                        <%# O nome escondido deixa cada link único, como "Editar Caneta". %>
+                        <ul class="acoes">
+                            <% if (produto.arquivado) { %>
+                                <li><a href="/produtos/<%= produto.id %>/desarquivar">Desarquivar <span class="so-leitor"><%= produto.nome %></span></a></li>
+                            <% } else { %>
+                                <li><a href="/produtos/<%= produto.id %>/movimentar">Movimentar <span class="so-leitor"><%= produto.nome %></span></a></li>
+                                <li><a href="/produtos/<%= produto.id %>/editar">Editar <span class="so-leitor"><%= produto.nome %></span></a></li>
+                                <li><a href="/produtos/<%= produto.id %>/arquivar">Arquivar <span class="so-leitor"><%= produto.nome %></span></a></li>
+                            <% } %>
+                            <li><a href="/produtos/<%= produto.id %>/excluir">Excluir <span class="so-leitor"><%= produto.nome %></span></a></li>
+                        </ul>
+                    </td>
+                </tr>
+            <% } %>
+        </tbody>
+    </table>
+</div>

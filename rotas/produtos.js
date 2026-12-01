@@ -35,13 +35,58 @@ function mostrarMovimentacao(res, produto, valores = {}, erros = []) {
 }
 function errosDeCodigoRepetido(erro) {
     if (!(erro instanceof UniqueConstraintError)) throw erro;
-    const mensagem = 'Você já tem um produto com este código.';
+    const mensagem =
+        'Você já tem um produto com este código. Confira também os arquivados.';
     return [{ campo: 'codigo', mensagem }];
 }
 
-function voltarParaLista(req, res, mensagem) {
+function voltarParaLista(req, res, mensagem, endereco = '/produtos') {
     req.session.mensagem = { tipo: 'sucesso', texto: mensagem };
-    res.redirect('/produtos');
+    res.redirect(endereco);
+}
+
+// Cada produto aparece em uma das duas listas.
+function listaDoProduto(produto) {
+    return produto.arquivado ? '/produtos/arquivados' : '/produtos';
+}
+
+// Busca os produtos do usuário, ativos ou arquivados, pelo valor de "arquivado".
+function buscarProdutos(usuarioId, arquivado) {
+    return Produto.findAll({ where: { usuarioId, arquivado } });
+}
+
+function ordenarPorNome(produtos) {
+    return produtos.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
+// Quando a ação não combina com a situação do produto (por exemplo, editar
+// um produto arquivado), avisa e volta para a lista onde ele está.
+function recusarAcao(req, res, mensagem) {
+    req.session.mensagem = { tipo: 'aviso', texto: mensagem };
+    res.redirect(listaDoProduto(req.produto));
+}
+
+// Os dois middlewares abaixo são usados nas rotas que têm :id.
+function exigirAtivo(req, res, next) {
+    if (req.produto.arquivado) {
+        return recusarAcao(
+            req,
+            res,
+            `O produto ${req.produto.nome} está arquivado. Desarquive-o primeiro.`
+        );
+    }
+    next();
+}
+
+function exigirArquivado(req, res, next) {
+    if (!req.produto.arquivado) {
+        return recusarAcao(
+            req,
+            res,
+            `O produto ${req.produto.nome} não está arquivado.`
+        );
+    }
+    next();
 }
 
 // Sempre que a rota tiver :id, busca o produto DO USUÁRIO CONECTADO.
@@ -65,22 +110,30 @@ rotas.param('id', async (req, res, next, id) => {
 
 rotas.get('/', async (req, res) => {
     const busca = texto(req.query.busca).slice(0, 100);
-    const todos = await Produto.findAll({
-        where: { usuarioId: res.locals.usuario.id },
-    });
+    const todos = await buscarProdutos(res.locals.usuario.id, false);
 
     const termo = simplificar(busca);
-    const produtos = todos
-        .filter((p) =>
+    const produtos = ordenarPorNome(
+        todos.filter((p) =>
             simplificar(`${p.codigo} ${p.nome} ${p.categoria}`).includes(termo)
         )
-        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    );
 
     res.render('produtos/lista', {
         titulo: busca ? `Resultados da busca por ${busca}` : 'Produtos',
         busca,
         produtos,
-        totalCadastrado: todos.length,
+        totalAtivos: todos.length,
+    });
+});
+
+// Lista de produtos arquivados
+rotas.get('/arquivados', async (req, res) => {
+    const produtos = await buscarProdutos(res.locals.usuario.id, true);
+
+    res.render('produtos/arquivados', {
+        titulo: 'Produtos arquivados',
+        produtos: ordenarPorNome(produtos),
     });
 });
 
@@ -109,7 +162,7 @@ rotas.post('/', async (req, res) => {
 
 // Edição
 
-rotas.get('/:id/editar', (req, res) => {
+rotas.get('/:id/editar', exigirAtivo, (req, res) => {
     const p = req.produto;
     mostrarFormulario(res, {
         produto: p,
@@ -123,7 +176,7 @@ rotas.get('/:id/editar', (req, res) => {
     });
 });
 
-rotas.post('/:id/editar', async (req, res) => {
+rotas.post('/:id/editar', exigirAtivo, async (req, res) => {
     // Na edição, a quantidade só muda pela movimentação de estoque.
     const { valores, dados, erros } = validarProduto({
         ...req.body,
@@ -148,11 +201,11 @@ rotas.post('/:id/editar', async (req, res) => {
 
 // Entrada e saída de estoque
 
-rotas.get('/:id/movimentar', (req, res) => {
+rotas.get('/:id/movimentar', exigirAtivo, (req, res) => {
     mostrarMovimentacao(res, req.produto);
 });
 
-rotas.post('/:id/movimentar', async (req, res) => {
+rotas.post('/:id/movimentar', exigirAtivo, async (req, res) => {
     const { valores, dados, erros } = validarMovimentacao(req.body);
     if (erros.length) {
         return mostrarMovimentacao(res, req.produto, valores, erros);
@@ -168,6 +221,8 @@ rotas.post('/:id/movimentar', async (req, res) => {
         {
             where: {
                 id: req.produto.id,
+                // Não movimenta se o produto foi arquivado em outra aba.
+                arquivado: false,
                 quantidade: saida
                     ? { [Op.gte]: dados.quantidade }
                     : { [Op.lte]: LIMITE_INTEIRO - dados.quantidade },
@@ -176,6 +231,9 @@ rotas.post('/:id/movimentar', async (req, res) => {
     );
     await req.produto.reload();
 
+    if (!alterados && req.produto.arquivado) {
+        return recusarAcao(req, res, 'O produto foi arquivado. Nada foi alterado.');
+    }
     if (!alterados) {
         const mensagem = saida
             ? `Estoque insuficiente. Há ${req.produto.quantidade} em estoque.`
@@ -193,19 +251,54 @@ rotas.post('/:id/movimentar', async (req, res) => {
     );
 });
 
+// Arquivar e desarquivar, também com uma página de confirmação
+
+rotas.get('/:id/arquivar', exigirAtivo, (req, res) => {
+    res.render('produtos/arquivar', {
+        titulo: `Arquivar ${req.produto.nome}`,
+        produto: req.produto,
+    });
+});
+
+rotas.post('/:id/arquivar', exigirAtivo, async (req, res) => {
+    // Arquivar só muda a marcação: os dados e o estoque continuam salvos.
+    await req.produto.update({ arquivado: true });
+    voltarParaLista(req, res, `Produto ${req.produto.nome} arquivado.`);
+});
+
+rotas.get('/:id/desarquivar', exigirArquivado, (req, res) => {
+    res.render('produtos/desarquivar', {
+        titulo: `Desarquivar ${req.produto.nome}`,
+        produto: req.produto,
+    });
+});
+
+rotas.post('/:id/desarquivar', exigirArquivado, async (req, res) => {
+    await req.produto.update({ arquivado: false });
+    voltarParaLista(
+        req,
+        res,
+        `Produto ${req.produto.nome} desarquivado.`,
+        '/produtos/arquivados'
+    );
+});
+
 // Exclusão, sempre com uma página de confirmação
 
 rotas.get('/:id/excluir', (req, res) => {
     res.render('produtos/excluir', {
         titulo: `Excluir ${req.produto.nome}`,
         produto: req.produto,
+        // O link Cancelar volta para a lista onde o produto está.
+        voltarPara: listaDoProduto(req.produto),
     });
 });
 
 rotas.post('/:id/excluir', async (req, res) => {
     const { nome } = req.produto;
+    const lista = listaDoProduto(req.produto);
     await req.produto.destroy();
-    voltarParaLista(req, res, `Produto ${nome} excluído.`);
+    voltarParaLista(req, res, `Produto ${nome} excluído.`, lista);
 });
 
 module.exports = rotas;
