@@ -41,7 +41,8 @@
     </header>
     <main id="conteudo" tabindex="-1">
         <% if (locals.mensagem) { %>
-            <div class="mensagem <%= mensagem.tipo %>" tabindex="-1" autofocus>
+            <%# role="alert" pede ao leitor de tela que anuncie a mensagem com prioridade. %>
+            <div class="mensagem <%= mensagem.tipo %>" role="alert" tabindex="-1" autofocus>
                 <p>
                     <%= mensagem.texto %>
                 </p>
