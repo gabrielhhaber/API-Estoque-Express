@@ -1,11 +1,6 @@
 <%# Formulário de filtros da lista de produtos.
     Recebe: valores (o que foi digitado), empresas, SITUACOES e erros. %>
 <%
-    const opcoesDeEmpresa = [
-        { valor: '', texto: 'Todas as empresas' },
-        { valor: 'nenhuma', texto: 'Empresa desconhecida (sem vínculo)' },
-        ...empresas.map((e) => ({ valor: String(e.id), texto: e.nome })),
-    ];
     const opcoesDeSituacao = [
         { valor: '', texto: 'Todas as situações' },
         ...SITUACOES.map((s) => ({ valor: s, texto: s })),
@@ -33,11 +28,10 @@
             <%- include('campo', {
                 nome: 'categoria', rotulo: 'Categoria', valor: valores.categoria,
                 opcional: true, maximo: 100 }) %>
-            <%- include('campo-selecao', {
-                nome: 'empresa', rotulo: 'Empresa', valor: valores.empresa,
-                opcoes: opcoesDeEmpresa }) %>
         </div>
     </fieldset>
+
+    <%- include('filtro-empresas') %>
 
     <fieldset>
         <legend>Filtrar por número e situação</legend>

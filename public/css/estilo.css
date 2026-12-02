@@ -98,7 +98,7 @@ a {
     max-width: 28rem;
 }
 
-input:not([type="radio"]),
+input:not([type="radio"]):not([type="checkbox"]),
 select {
     padding: 0.5rem;
     font: inherit;
@@ -189,6 +189,19 @@ button.perigo {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
     gap: 0 1.5rem;
+}
+
+/* Cada caixa de seleção fica na mesma linha do seu rótulo. */
+.opcao {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+}
+
+.opcao input {
+    width: 1.2rem;
+    height: 1.2rem;
 }
 
 fieldset legend {

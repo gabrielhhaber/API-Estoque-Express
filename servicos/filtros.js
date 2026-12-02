@@ -41,6 +41,13 @@ function comparar(valor, { operador, numero }) {
     }
 }
 
+// Com uma caixa marcada, o valor chega como texto; com várias, como lista.
+// Devolve sempre uma lista, sem itens vazios ou repetidos.
+function lerLista(valor) {
+    const itens = [valor].flat().map(texto).filter(Boolean);
+    return [...new Set(itens)];
+}
+
 // Lê os filtros que vieram no endereço (req.query). Devolve:
 //   valores: o que foi digitado, para preencher o formulário de novo;
 //   criterios: os filtros já convertidos, prontos para aplicar;
@@ -49,11 +56,13 @@ function comparar(valor, { operador, numero }) {
 function lerFiltros(consulta, empresas) {
     const valores = {};
     for (const campo of [
-        'busca', 'nome', 'codigo', 'categoria', 'empresa',
+        'busca', 'nome', 'codigo', 'categoria',
         'quantidade', 'minimo', 'preco', 'situacao',
     ]) {
         valores[campo] = texto(consulta[campo]).slice(0, 100);
     }
+    // Empresa pode vir várias vezes no endereço: ?empresa=1&empresa=nenhuma
+    valores.empresa = lerLista(consulta.empresa);
 
     const criterios = {};
     const descricoes = [];
@@ -74,17 +83,30 @@ function lerFiltros(consulta, empresas) {
         }
     }
 
-    // Filtro de empresa: uma das empresas do usuário, ou "nenhuma".
-    if (valores.empresa === 'nenhuma') {
-        criterios.empresa = 'nenhuma';
-        descricoes.push('Empresa desconhecida');
-    } else if (valores.empresa) {
-        const escolhida = empresas.find((e) => String(e.id) === valores.empresa);
-        if (escolhida) {
-            criterios.empresa = escolhida.id;
-            descricoes.push(`Empresa ${escolhida.nome}`);
+    // Filtro de empresas: várias podem ser marcadas. "nenhuma" representa os
+    // produtos sem vínculo, que têm empresaId igual a null.
+    if (valores.empresa.length > 0) {
+        const ids = [];
+        const nomes = [];
+        for (const marcada of valores.empresa) {
+            if (marcada === 'nenhuma') {
+                ids.push(null);
+                nomes.push('Empresa desconhecida');
+                continue;
+            }
+            const empresa = empresas.find((e) => String(e.id) === marcada);
+            if (empresa) {
+                ids.push(empresa.id);
+                nomes.push(empresa.nome);
+            }
+        }
+
+        // Se alguma opção não existir (ou for de outra conta), avisa.
+        if (ids.length !== valores.empresa.length) {
+            erro('empresa', 'Escolha somente empresas da lista.');
         } else {
-            erro('empresa', 'Escolha uma empresa da lista.');
+            criterios.empresas = ids;
+            descricoes.push(`Empresa: ${nomes.join(' ou ')}`);
         }
     }
 
@@ -150,8 +172,8 @@ function aplicarFiltros(produtos, criterios) {
         if (criterios.codigo && !simplificar(p.codigo).includes(criterios.codigo)) return false;
         if (criterios.categoria && !simplificar(p.categoria).includes(criterios.categoria)) return false;
 
-        if (criterios.empresa === 'nenhuma' && p.empresaId !== null) return false;
-        if (typeof criterios.empresa === 'number' && p.empresaId !== criterios.empresa) return false;
+        // Basta o produto pertencer a uma das empresas marcadas.
+        if (criterios.empresas && !criterios.empresas.includes(p.empresaId)) return false;
 
         if (criterios.situacao && situacaoDoEstoque(p) !== criterios.situacao) return false;
 

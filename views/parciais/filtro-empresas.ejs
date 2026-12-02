@@ -1,0 +1,32 @@
+<%# Grupo de caixas de seleção para filtrar por uma ou mais empresas.
+    Recebe: empresas, valores.empresa (lista das opções marcadas) e erros. %>
+<%
+    const erroDasEmpresas = erros.find((e) => e.campo === 'empresa');
+    const opcoes = [
+        { valor: 'nenhuma', texto: 'Empresa desconhecida (sem vínculo)' },
+        ...empresas.map((e) => {
+            // O CNPJ aparece somente quando há duas empresas com o mesmo nome.
+            const repetido = empresas.filter((o) => o.nome === e.nome).length > 1;
+            const texto = repetido ? `${e.nome}, CNPJ ${formatarCnpj(e.cnpj)}` : e.nome;
+            return { valor: String(e.id), texto };
+        }),
+    ];
+%>
+<%# O fieldset agrupa as caixas, e a legend é o nome do grupo. O id permite que
+    o link do resumo de erros leve até aqui. %>
+<fieldset id="empresa" tabindex="-1" aria-describedby="empresa-dica <%= erroDasEmpresas ? 'empresa-erro' : '' %>">
+    <legend>Filtrar por empresa</legend>
+    <p class="dica" id="empresa-dica">Marque uma ou mais. Aparecem os produtos de qualquer empresa marcada. Sem nenhuma marcada, aparecem todos.</p>
+    <% if (erroDasEmpresas) { %>
+        <p class="erro" id="empresa-erro">Erro: <%= erroDasEmpresas.mensagem %></p>
+    <% } %>
+    <div class="grupo-filtros">
+        <% for (const opcao of opcoes) { %>
+            <%# Todas usam name="empresa": o endereço recebe um valor por caixa marcada. %>
+            <div class="opcao">
+                <input type="checkbox" id="empresa-<%= opcao.valor %>" name="empresa" value="<%= opcao.valor %>" <%= valores.empresa.includes(opcao.valor) ? 'checked' : '' %>>
+                <label for="empresa-<%= opcao.valor %>"><%= opcao.texto %></label>
+            </div>
+        <% } %>
+    </div>
+</fieldset>
