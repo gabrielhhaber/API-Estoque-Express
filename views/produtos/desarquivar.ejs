@@ -1,9 +1,13 @@
 <%- include('../parciais/inicio') %>
 <h1><%= titulo %></h1>
-<p>Confirma o desarquivamento do produto <strong><%= produto.nome %></strong>, código <%= produto.codigo %>? Ele voltará para a lista principal.</p>
-<form action="/produtos/<%= produto.id %>/desarquivar" method="post">
-    <input type="hidden" name="_csrf" value="<%= tokenCsrf %>">
-    <button type="submit">Sim, desarquivar produto</button>
-    <a href="/produtos/arquivados">Cancelar</a>
-</form>
+<%# role="alert" pede ao leitor de tela que anuncie a pergunta e as opções
+    com prioridade quando a página carrega. %>
+<div role="alert">
+    <p>Confirma o desarquivamento do produto <strong><%= produto.nome %></strong>, código <%= produto.codigo %>? Ele voltará para a lista principal.</p>
+    <form action="/produtos/<%= produto.id %>/desarquivar" method="post">
+        <input type="hidden" name="_csrf" value="<%= tokenCsrf %>">
+        <button type="submit">Sim, desarquivar produto</button>
+        <a href="/produtos/arquivados">Cancelar</a>
+    </form>
+</div>
 <%- include('../parciais/fim') %>

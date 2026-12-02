@@ -1,9 +1,13 @@
 <%- include('../parciais/inicio') %>
 <h1><%= titulo %></h1>
-<p>Confirma a exclusão do produto <strong><%= produto.nome %></strong>, código <%= produto.codigo %>, com <%= produto.quantidade %> em estoque? Esta ação não pode ser desfeita.</p>
-<form action="/produtos/<%= produto.id %>/excluir" method="post">
-  <input type="hidden" name="_csrf" value="<%= tokenCsrf %>">
-  <button type="submit" class="perigo">Sim, excluir produto</button>
-  <a href="<%= voltarPara %>">Cancelar</a>
-</form>
+<%# role="alert" pede ao leitor de tela que anuncie a pergunta e as opções
+    com prioridade quando a página carrega. %>
+<div role="alert">
+    <p>Confirma a exclusão do produto <strong><%= produto.nome %></strong>, código <%= produto.codigo %>, com <%= produto.quantidade %> em estoque? Esta ação não pode ser desfeita.</p>
+    <form action="/produtos/<%= produto.id %>/excluir" method="post">
+      <input type="hidden" name="_csrf" value="<%= tokenCsrf %>">
+      <button type="submit" class="perigo">Sim, excluir produto</button>
+      <a href="<%= voltarPara %>">Cancelar</a>
+    </form>
+</div>
 <%- include('../parciais/fim') %>
